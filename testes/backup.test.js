@@ -1,57 +1,48 @@
-// Função de contagem do backup (migração 20261030000000) no banco de desenvolvimento, nunca o da produção.
-// Pela API do site (anon e logado): o esquema backup não aparece. Pelo psql como backup_leitura: ele
-// executa a função, e ninguém além dele tem acesso. A URL do backup_leitura do dev vem só da variável
-// BACKUP_LEITURA_DB_URL do terminal (a senha nunca vai para arquivo); sem ela, essa parte fica pulada.
+// Usuário do backup (migração 20261027000000) no banco de desenvolvimento, nunca o da produção.
+// Pelo psql como backup_leitura: só lê (bypassrls e pg_read_all_data, sem nenhum poder a mais) e
+// não escreve. A URL do backup_leitura do dev vem só da variável BACKUP_LEITURA_DB_URL do
+// terminal (a senha nunca vai para arquivo); sem ela, os testes ficam pulados.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { pular, api, novoLogin, apagarLogin, URL_DEV } from './banco-dev.js';
+import { pular, URL_DEV } from './banco-dev.js';
 import { SUPABASE_PRODUCAO } from '../functions/_lib/ambiente.js';
 
-const FUNCAO = 'backup.linhas_das_excluidas()';
 const ref = (url) => new URL(url).hostname.split('.')[0];
 const URL_BACKUP = process.env.BACKUP_LEITURA_DB_URL ?? '';
 const pularPsql = pular
   || (!URL_BACKUP && 'sem BACKUP_LEITURA_DB_URL no terminal')
   || ((URL_BACKUP.includes(ref(SUPABASE_PRODUCAO)) || !URL_BACKUP.includes(ref(URL_DEV))) && 'BACKUP_LEITURA_DB_URL não é do banco de dev');
 
+// TESTE_PSQL_FALSO: script node no lugar do psql, só para conferir os testes com falhas plantadas.
+const [PSQL, ...ANTES] = process.env.TESTE_PSQL_FALSO ? [process.execPath, process.env.TESTE_PSQL_FALSO] : ['psql'];
+const psql = (args, input) => execFileSync(PSQL, [...ANTES, URL_BACKUP, '-X', '-q', '-v', 'ON_ERROR_STOP=1', ...args],
+  { input, encoding: 'utf8', stdio: ['pipe', 'pipe', 'pipe'] }).replace(/\r/g, '').trim();
+
+// A mensagem do execFileSync traz o comando inteiro, com a URL (e a senha): só sai o erro do psql.
 const sql = (consulta) => {
-  try {
-    return execFileSync('psql', [URL_BACKUP, '-X', '-q', '-A', '-t', '-v', 'ON_ERROR_STOP=1', '-c', consulta], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
-  } catch (e) {
-    // A mensagem do execFileSync traz o comando inteiro, com a URL (e a senha): só sai o erro do psql.
-    throw new Error(`psql falhou: ${String(e.stderr ?? '').trim() || `código ${e.status}`}`);
+  try { return psql(['-A', '-t', '-c', consulta]); } catch (e) {
+    throw new Error(`psql falhou: ${String(e.stderr ?? '').replace(/\r/g, '').trim() || `código ${e.status}`}`);
   }
 };
+// Roda um script inteiro (pela entrada padrão); devolve o erro do psql, ou null se passou.
+const erroDe = (script) => {
+  try { psql(['-f', '-'], script); return null; } catch (e) { return String(e.stderr ?? '').replace(/\r/g, '') || `código ${e.status}`; }
+};
 
-test('pela API do site, ninguém chega na função do backup', { skip: pular }, async () => {
-  const login = await novoLogin('backup');
-  try {
-    for (const token of [null, login.token]) {
-      const quem = token ? 'logado' : 'anon';
-      const noEsquema = await api('/rest/v1/rpc/linhas_das_excluidas', { metodo: 'POST', corpo: {}, token, cabecalhos: { 'Content-Profile': 'backup' } });
-      assert.notEqual(noEsquema.status, 200, `${quem} com o esquema backup`);
-      assert.equal(noEsquema.dados?.code, 'PGRST106', `${quem}: o esquema backup não pode estar exposto (${JSON.stringify(noEsquema.dados)})`);
-      const noPublic = await api('/rest/v1/rpc/linhas_das_excluidas', { metodo: 'POST', corpo: {}, token });
-      assert.notEqual(noPublic.status, 200, `${quem} no public`);
-    }
-  } finally {
-    await apagarLogin(login.id);
-  }
+test('backup_leitura tem bypassrls e é membro de pg_read_all_data', { skip: pularPsql }, () => {
+  assert.equal(sql("select rolbypassrls, pg_has_role(current_user, 'pg_read_all_data', 'member') from pg_roles where rolname = current_user"), 't|t');
 });
 
-test('backup_leitura executa a função; anon, authenticated, service_role e public, não', { skip: pularPsql }, () => {
-  const linhas = sql(`select tabela || '|' || linhas from ${FUNCAO} order by 1`).split('\n');
-  assert.equal(linhas.length, 11, linhas.join(', '));
-  for (const l of linhas) assert.match(l, /^auth\.[a-z_]+\|\d+$/);
+test('backup_leitura não é superuser, nem cria papéis ou bancos', { skip: pularPsql }, () => {
+  assert.equal(sql('select rolsuper, rolcreaterole, rolcreatedb from pg_roles where rolname = current_user'), 'f|f|f');
+});
 
-  assert.equal(sql(`select has_function_privilege('backup_leitura', '${FUNCAO}', 'execute')`), 't');
-  assert.equal(sql("select has_schema_privilege('backup_leitura', 'backup', 'create')"), 'f', 'backup_leitura não cria nada no esquema');
-  for (const papel of ['public', 'anon', 'authenticated', 'service_role']) {
-    assert.equal(sql(`select has_function_privilege('${papel}', '${FUNCAO}', 'execute')`), 'f', `${papel} executa a função`);
-    assert.equal(sql(`select has_schema_privilege('${papel}', 'backup', 'usage')`), 'f', `${papel} usa o esquema backup`);
-  }
-  // Dona postgres e security definer com search_path vazio, como na migração.
-  assert.equal(sql("select pg_get_userbyid(proowner) || '|' || prosecdef || '|' || array_to_string(proconfig, ',') from pg_proc where oid = 'backup.linhas_das_excluidas'::regproc"),
-    'postgres|t|search_path=""');
+test('backup_leitura não cria tabela nem insere em public (transação desfeita)', { skip: pularPsql }, () => {
+  assert.match(erroDe('begin;\ncreate table public.teste_backup_leitura (id int);\nrollback;\n') ?? 'a tabela foi criada', /permission denied/);
+  assert.match(erroDe('begin;\ninsert into public.agencia default values;\nrollback;\n') ?? 'o insert passou', /permission denied/);
+});
+
+test('backup_leitura conta as linhas de auth.users (só o número)', { skip: pularPsql }, () => {
+  assert.match(sql('select count(*) from auth.users'), /^\d+$/);
 });
