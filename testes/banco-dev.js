@@ -20,9 +20,10 @@ export const pular = (process.env.TESTES_SEM_BANCO && 'TESTES_SEM_BANCO ligado')
 const SERVICO = cabecalhosServidor({ SUPABASE_SERVICE_ROLE_KEY: vars.SUPABASE_SERVICE_ROLE_KEY ?? '' });
 
 // token: null = anon (só a chave publishable); 'servico' = chave secreta; texto = login.
-export async function api(caminho, { metodo = 'GET', corpo, token = 'servico' } = {}) {
+export async function api(caminho, { metodo = 'GET', corpo, token = 'servico', cabecalhos = {} } = {}) {
   if (pular) throw new Error(pular);
   const headers = token === 'servico' ? { ...SERVICO } : { apikey: PUBLICA, ...(token && { Authorization: `Bearer ${token}` }) };
+  Object.assign(headers, cabecalhos);
   if (corpo !== undefined) headers['Content-Type'] = 'application/json';
   headers.Prefer = 'return=representation';
   const resp = await fetch(`${URL_DEV}${caminho}`, { method: metodo, headers, body: corpo === undefined ? undefined : JSON.stringify(corpo) });

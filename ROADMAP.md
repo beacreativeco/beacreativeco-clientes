@@ -272,7 +272,9 @@ Repositório privado `beacreativeco-backup` (GitHub Actions, domingo 3h): `pg_du
 
 - [x] Código do workflow, dos scripts e do teste da conferência (pasta local `beacreativeco-backup`, ainda sem repositório no GitHub)
 - [x] Migração `20261027000000_backup_leitura` (usuário só de leitura), com desfazer
-- [ ] Teste no dev: o `backup_leitura` consegue fazer o dump de `public` e `auth`
+- [x] Descoberto no dev (30/10/2026): o `backup_leitura` lê 14 de 14 tabelas de `public`, mas só 16 de 27 do `auth`. As 11 que faltam são do `supabase_auth_admin` (passkeys, recuperação de MFA, servidor OAuth, SCIM), vazias no dev e na produção. Decisão: ficam fora do dump, com trava que para o backup se alguma tiver linha (migração `20261030000000_backup_contagem_excluidas`, com desfazer; lista em `scripts/tabelas-excluidas.txt` do repositório do backup; teste em `testes/backup.test.js`)
+- [ ] Restauração sem as 11: conferir chaves estrangeiras de tabelas do dump para elas (ex.: `auth.sessions.oauth_client_id`) e ajustar a restauração do workflow e o `restaurar-no-dev.sh`
+- [ ] Teste no dev, nesta ordem: migração `20261030000000` (a `20261027000000` já rodou), `\password`, consulta de conferência e `pg_dump` sem as 11 (passos 2 a 7 do README do backup); `BACKUP_LEITURA_DB_URL=… node --test testes/backup.test.js`, também com uma falha plantada
 - [ ] Contas (Victor, um passo de cada vez): chave do age, repositório privado, bucket, token do R2, secrets, aviso de falha por e-mail
 - [ ] Primeira rodada com alvo `dev`; depois a migração na produção (com "pode subir pra produção") e a primeira rodada com alvo `producao`
 
