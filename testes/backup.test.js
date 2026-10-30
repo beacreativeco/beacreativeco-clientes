@@ -15,7 +15,14 @@ const pularPsql = pular
   || (!URL_BACKUP && 'sem BACKUP_LEITURA_DB_URL no terminal')
   || ((URL_BACKUP.includes(ref(SUPABASE_PRODUCAO)) || !URL_BACKUP.includes(ref(URL_DEV))) && 'BACKUP_LEITURA_DB_URL não é do banco de dev');
 
-const sql = (consulta) => execFileSync('psql', [URL_BACKUP, '-X', '-q', '-A', '-t', '-v', 'ON_ERROR_STOP=1', '-c', consulta], { encoding: 'utf8' }).trim();
+const sql = (consulta) => {
+  try {
+    return execFileSync('psql', [URL_BACKUP, '-X', '-q', '-A', '-t', '-v', 'ON_ERROR_STOP=1', '-c', consulta], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
+  } catch (e) {
+    // A mensagem do execFileSync traz o comando inteiro, com a URL (e a senha): só sai o erro do psql.
+    throw new Error(`psql falhou: ${String(e.stderr ?? '').trim() || `código ${e.status}`}`);
+  }
+};
 
 test('pela API do site, ninguém chega na função do backup', { skip: pular }, async () => {
   const login = await novoLogin('backup');
