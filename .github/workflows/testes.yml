@@ -1,0 +1,34 @@
+# Lint e testes sem banco a cada push e pull request na dev e na main.
+# Os testes do banco de dev (testes/rls.test.js, testes/backup.test.js) e o Playwright (e2e/)
+# ficam de fora: o CI não tem .dev.vars nem segredo nenhum. Com TESTES_SEM_BANCO=1, a trava
+# de testes/banco-dev.js (`pular`) os marca como pulados, sem nenhuma chamada ao banco.
+name: Testes
+
+on:
+  push:
+    branches: [dev, main]
+  pull_request:
+    branches: [dev, main]
+
+permissions:
+  contents: read
+
+jobs:
+  testes:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      # Provisório: o código ainda tem problemas de lint (ARQUITETURA.md, "Lint e formatação").
+      # Tirar o continue-on-error quando o `npm run lint` passar limpo.
+      - name: Lint
+        run: npm run lint
+        continue-on-error: true
+      - name: Testes sem banco
+        run: node --test "testes/*.test.js"
+        env:
+          TESTES_SEM_BANCO: '1'

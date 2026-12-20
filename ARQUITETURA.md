@@ -236,3 +236,17 @@ npm run formatar           # Prettier: reescreve os arquivos no estilo
   próximas etapas.
 - **Ainda não aplicados**: o código atual tem problemas de lint e não está no formato do
   Prettier. A formatação geral e as correções entram num commit próprio, sem nada misturado.
+
+## CI (GitHub Actions)
+
+`.github/workflows/testes.yml`, em todo push e pull request para `dev` e `main`:
+`npm ci`, `npm run lint` e os testes sem banco (`TESTES_SEM_BANCO=1`, o mesmo do hook de commit).
+
+- Os testes que precisam do banco de dev (`rls.test.js`, `backup.test.js`) e o Playwright
+  ficam **fora**: o CI não tem `.dev.vars` nem segredo nenhum. Eles continuam sendo rodados à
+  mão antes de cada subida para produção (CLAUDE.md).
+- **O passo de lint está com `continue-on-error: true`**, provisório: enquanto houver
+  problemas de lint, ele aparece com aviso mas não reprova o workflow. Quando o
+  `npm run lint` passar limpo, tirar essa linha.
+- O hook `.githooks/pre-commit` continua valendo localmente (barra chaves e roda os testes
+  sem banco). Em clone novo: `git config core.hooksPath .githooks`.
