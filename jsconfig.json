@@ -1,0 +1,15 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "checkJs": false,
+    "baseUrl": ".",
+    "paths": {
+      "/assets/*": ["public/assets/*"]
+    }
+  },
+  "include": ["public/**/*.js", "functions/**/*.js", "testes/**/*.js", "e2e/**/*.js", "*.config.js"],
+  "exclude": ["node_modules", ".wrangler", "playwright-report", "test-results"]
+}

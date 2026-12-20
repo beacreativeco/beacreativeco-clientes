@@ -230,5 +230,9 @@ npm run formatar           # Prettier: reescreve os arquivos no estilo
   porque no Windows o Git entrega os arquivos com CRLF. Fora do Prettier (`.prettierignore`):
   Markdown (o `CHANGELOG.md` é lido pela janela "Sobre" e os docs são escritos à mão),
   `supabase/` e o `package-lock.json`.
+- **`jsconfig.json`**: faz o VS Code entender os módulos (ir para a definição, autocompletar),
+  inclusive os imports absolutos `/assets/js/...`. `checkJs` está **desligado**: a checagem de
+  tipos entra aos poucos, arquivo por arquivo, com `// @ts-check` no topo de cada um, nas
+  próximas etapas.
 - **Ainda não aplicados**: o código atual tem problemas de lint e não está no formato do
   Prettier. A formatação geral e as correções entram num commit próprio, sem nada misturado.
