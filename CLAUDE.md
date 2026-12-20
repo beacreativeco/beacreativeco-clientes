@@ -1,5 +1,7 @@
 # Sistema de Aprovação BeaCreative
 
+> **Antes de mexer no código, ler o `ARQUITETURA.md`** (onde cada coisa mora, a estrutura alvo, a regra das camadas, testes, lint e formatação).
+
 Portal onde a BeaCreative (agência de social media da Beatriz) envia conteúdos para os clientes aprovarem, com pré-visualização igual ao Instagram, prazos, calendário e conversa por conteúdo.
 
 - Endereço: `clientes.beacreativeco.com.br` (projeto próprio no Cloudflare Pages, deploy automático da branch `main`). No ar desde 06/10/2026 (versão 1.0.0). Teste: `https://dev.beacreativeco-clientes.pages.dev` (branch `dev`, ver "Branches e ambientes"). Local: `npx wrangler pages dev public --port 8788 --r2 MIDIAS`.

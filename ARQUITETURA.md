@@ -1,0 +1,212 @@
+# Arquitetura
+
+Guia para mexer no código. As regras do produto (situações, armazenamento, segurança, versão,
+branches) estão no `CLAUDE.md`; aqui fica onde cada coisa mora e para onde ela vai.
+
+Sem build: HTML, CSS e JS puro. O que está em `public/` é exatamente o que vai ao ar
+(Cloudflare Pages); `functions/` vira as rotas `/api/...`; o resto (testes, docs, migrações)
+fica fora do site.
+
+## Reorganização em andamento
+
+A estrutura está mudando em etapas, sempre "mover sem mudar" (cada etapa só reorganiza; o
+comportamento fica idêntico), na branch `dev`:
+
+| Etapa | O quê | Situação |
+| --- | --- | --- |
+| 0 | Rede de segurança: este arquivo, Prettier, ESLint, `jsconfig.json`, CI | feita |
+| 1 | Back: `rota()` e a nova `functions/_lib/` | — |
+| 2 | Camada de dados no front (`dados/`) | — |
+| 3 | Pastas do front (`nucleo/`, `componentes/`, `paginas/`…) | — |
+| 4 | CSS em camadas (`@layer`) | — |
+
+## Estrutura alvo
+
+```
+public/assets/js/
+  nucleo/        supabase, config, auth, erros, tema
+  dados/         o ÚNICO lugar que fala com o banco (Supabase) e com /api
+  dominio/       regras puras (sem DOM, sem rede): formatos, situações, datas, limites
+  componentes/   ui, sino, conversa, previa-instagram, editor-midias, calendario…
+  paginas/admin/ e paginas/cliente/   um arquivo por tela, ligado pelo index.html dela
+
+public/assets/css/
+  tokens.css  base.css  componentes/*.css  paginas/*.css   (ordem garantida por @layer)
+
+functions/_lib/
+  http.js        rota(): lê o corpo, valida, confere o login, erros sempre em JSON e no Sentry
+  auth.js        usuarioDaSessao, exigirAdmin (vira exigirMembro na Fase 2)
+  banco.js       rest() (chave de serviço) + rpcComoUsuario() (login de quem chamou)
+  integracoes/   trello/, webpush, armazenamento
+```
+
+**Regra das camadas:** tela só desenha; `dados/` só busca e grava; `dominio/` só decide regras.
+Uma página pede a `dados/`, passa o resultado por `dominio/` e entrega a `componentes/`.
+`dominio/` não importa nada de fora dele (por isso roda nos testes do Node).
+
+## Mapa do código atual
+
+### `public/assets/js/` (front), agrupado pelo papel que terá
+
+Coluna "Quem usa": quem importa (ou a página HTML que carrega). "Banco" marca quem hoje fala
+direto com o Supabase ou com `/api` e terá essa parte levada para `dados/` na etapa 2.
+
+**Núcleo** (`nucleo/`)
+
+| Arquivo | O que faz | Quem usa |
+| --- | --- | --- |
+| `config.js` | URL e chave publishable do Supabase (dev ou produção pelo endereço), IDs do Google, chave VAPID pública | `supabase.js`, `drive.js`, `notificacoes.js`; no servidor `_lib/webpush.js` e `api/conversa/apagar.js`; `testes/banco-dev.js` lê o texto |
+| `supabase.js` | Cria o cliente Supabase (CDN) e `chamarServidor()` para `/api/...` com o login | quase todos |
+| `auth.js` | Quem está logado (admin ou cliente), entrar (senha/Google), sair, nova senha, `protegerPagina`, `ROTAS` | todas as páginas, `ui.js`, `perfil-menu.js`, `perfil-comum.js`. Banco |
+| `erros.js` | Sentry só em produção/Preview, limpando dados pessoais (`limpar`) | as 12 páginas HTML; `testes/erros.test.js` |
+| `tema.js` | Claro/escuro no `<head>`, antes da pintura (script comum, não módulo) | as 12 páginas HTML |
+
+**Componentes** (`componentes/`)
+
+| Arquivo | O que faz | Quem usa |
+| --- | --- | --- |
+| `ui.js` | `iniciarPagina` (confere acesso, "Carregando…", erro com tentar de novo), topo, trilha, `avisar` | todas as páginas logadas, `avisos-admin`, `conversa`, `editor-midias`, `sino`, `perfil-comum`. Banco (pouco) |
+| `conversa.js` | Conversa estilo WhatsApp (inteira ou filtrada num conteúdo), tempo real, áudio, imagem, editar/apagar | `admin-mensagens`, `cliente-mensagens`, `tela-conteudo`. Banco |
+| `tela-conteudo.js` | Tela do conteúdo com prévia + conversa (computador lado a lado; celular página única ou abas) | `admin-conteudo`, `cliente-conteudo`. Banco |
+| `previa-instagram.js` | Prévia fiel ao Instagram (Reels, Story, post, carrossel) | `admin-conteudo`, `cliente-conteudo` |
+| `editor-midias.js` | Seção "Arquivos" do editor: lista, ordem, compressão, envio com progresso, baixar, remover | `admin-conteudo`. Banco |
+| `gravador.js` | Gravação de áudio (M4A ou WEBM) para a conversa | `conversa` |
+| `sino.js` | Sino de notificações, faixa "ativar", "Como liberar" | `ui`, `perfil-menu`. Banco |
+| `perfil-menu.js` | Menu do avatar (Meu perfil, Sobre, tema, instalar, Sair) | `ui`, `perfil-comum` |
+| `perfil-comum.js` | Foto e troca de senha, iguais nos dois "Meu perfil" | `admin-perfil`, `cliente-perfil`. Banco |
+| `notificacoes.js` | Web Push: ativar, desligar, testar, aparelhos; seção do perfil | `ui`, `auth`, `sino`, `admin-mensagens`, `admin-perfil`, `cliente-perfil`. Banco |
+| `instalar.js` | PWA: convite de instalação, passo a passo do iPhone | `ui`, `sino`, `perfil-menu`, `notificacoes` |
+| `sobre.js` | Janela "Sobre o sistema" (versão e novidades do `CHANGELOG.md`), créditos | `ui`, `perfil-menu`, `public/index.html`; `testes/changelog.test.js` |
+| `avisos-admin.js` | Número de não lidas em "Mensagens", aviso na tela e do navegador (Bea) | `ui`. Banco |
+| `avisos-cliente.js` | Número de mensagens novas da Bea (cliente) | `ui`. Banco |
+
+O calendário ainda não é componente: está inteiro em `admin-calendario.js`.
+
+**Dados** (`dados/`, hoje quase não existe)
+
+| Arquivo | O que faz | Quem usa |
+| --- | --- | --- |
+| `upload.js` | Upload em partes para o R2 (`/api/midias/*`), excluir mídia, anexar no Trello, limpar conversa | `admin-conteudo`, `editor-midias` |
+| `drive.js` | Envio para o Google Drive direto do navegador (Picker + `drive.file`) | `editor-midias` |
+
+O resto do acesso ao banco está espalhado nas páginas e componentes marcados "Banco".
+
+**Domínio** (`dominio/`)
+
+| Arquivo | O que faz | Quem usa |
+| --- | --- | --- |
+| `conteudos.js` | Vocabulário dos conteúdos: formatos, situações, datas, limites e regras de arquivo por formato. Mistura um pouco de tela (`marcarNaoLidas`, `avisarSeSumiu`) e URL (`parametro`), que saem daqui na etapa 3 | quase todas as páginas, `conversa`, `previa-instagram`, `tela-conteudo`, `upload`; `testes/conteudos.test.js` |
+| `otimizar.js` | Deixa imagem (JPEG 85%, até 1080 × 1920) e vídeo (H.264 pela Mediabunny) leves antes de subir. Regra + processamento no navegador | `editor-midias`, `conversa` |
+
+**Páginas** (`paginas/admin/` e `paginas/cliente/`)
+
+| Arquivo | Tela | Carregado por |
+| --- | --- | --- |
+| `login.js` | Entrar | `public/index.html` |
+| `definir-senha.js` | Definir senha (convite / nova senha) | `public/definir-senha/index.html` |
+| `admin-clientes.js` | Lista e cadastro de clientes, espaço usado | `public/admin/index.html` |
+| `admin-cliente.js` | Um cliente: conteúdos dele, excluir | `public/admin/cliente/index.html` |
+| `admin-conteudo.js` | Editor do conteúdo (abas Editar / Conversa) | `public/admin/conteudo/index.html` |
+| `admin-calendario.js` | Calendário do mês, sincronia com o Trello | `public/admin/calendario/index.html` |
+| `admin-mensagens.js` | Aba Mensagens (lista + conversa) | `public/admin/mensagens/index.html` |
+| `admin-perfil.js` | Meu perfil da Bea e dados da agência | `public/admin/perfil/index.html` |
+| `cliente-lista.js` | Início do cliente: conteúdos por o que fazer | `public/cliente/index.html` |
+| `cliente-conteudo.js` | Prévia + aprovar / pedir ajuste + conversa | `public/cliente/conteudo/index.html` |
+| `cliente-mensagens.js` | Conversa com a Bea | `public/cliente/mensagens/index.html` |
+| `cliente-perfil.js` | Meu perfil do cliente | `public/cliente/perfil/index.html` |
+
+Todas as páginas falam direto com o banco hoje. `login.js` e `definir-senha.js` importam por
+caminho absoluto (`/assets/js/...`); as outras, relativo (`./...`).
+
+Fora de `assets/js/`: `public/sw.js` (service worker do PWA, sem cache; mostra os pushes) e
+`public/assets/css/` (`tokens.css`, `base.css` com quase tudo, `previa.css` da prévia).
+
+### `functions/` (servidor, Cloudflare Pages Functions)
+
+`functions/_lib/` (com `_`: não vira rota)
+
+| Arquivo | O que faz | Quem usa | Vai para |
+| --- | --- | --- | --- |
+| `servidor.js` | `responder` (JSON), `cabecalhosServidor`, `rest` (Supabase com chave de serviço), `usuarioDaSessao`, `exigirAdmin`, `exigirAcessoConversa*`, `UUID` | quase todas as rotas, `armazenamento`, `trello-*`, `webpush`; `testes/banco-dev.js` | `http.js`, `auth.js`, `banco.js` |
+| `ambiente.js` | `ehProducao` (host), `bancoDeProducao`, hosts e URL do Supabase da produção | `convidar`, `erros/config`, `push/evento`, `trello/webhooks`, `trello.js`; testes | fica |
+| `midias.js` | Regras das chaves do R2 (pastas, tipos, limites, expiração) | rotas de mídia/conversa/perfil, `armazenamento`; `testes/midias.test.js` | `integracoes/armazenamento` |
+| `armazenamento.js` | Move os arquivos de um conteúdo para a pasta da situação | `api/conteudo/organizar` | `integracoes/armazenamento` |
+| `trello.js` | API do Trello, leitura do título dos cartões, quadros liberados fora da produção | rotas `trello/*`, `conteudo/organizar`, `trello-*`; `testes/trello.test.js` | `integracoes/trello/` |
+| `trello-refletir.js` | Sistema → Trello (etiquetas, comentários, anexo) | `api/conteudo/organizar` | `integracoes/trello/` |
+| `trello-sincronizar.js` | Trello → sistema, um quadro | `trello/sincronizar`, `trello/webhook` | `integracoes/trello/` |
+| `trello-webhook.js` | Assinatura e gestão dos webhooks do Trello | `trello/webhook`, `trello/webhooks`; `testes/trello.test.js` | `integracoes/trello/` |
+| `webpush.js` | Web Push sem npm (RFC 8291 + VAPID) | `push/evento`, `push/teste`; `testes/webpush.test.js` | `integracoes/webpush` |
+
+`functions/api/` (cada arquivo é uma rota; quem chama é o front, salvo indicação)
+
+| Rota | O que faz |
+| --- | --- |
+| `clientes/excluir.js` | GET resumo / POST exclui um cliente de vez (R2, conteúdos, login) |
+| `conteudo/organizar.js` | Depois de mudar a situação: arquivos na pasta certa do R2 e cartão do Trello |
+| `conversa/apagar.js` | Apaga mensagem (com o login de quem pediu) e o arquivo do R2 |
+| `conversa/arquivo.js` | Sobe imagem/áudio da conversa |
+| `conversa/limpar.js` | Tira do R2 a pasta `conversa/` de um rascunho antes de excluir |
+| `convidar.js` | Convite do cliente (e-mail só no banco da produção; fora dele, link para copiar) |
+| `drive/chave.js` | Chave do Google Picker, só para a admin |
+| `erros/config.js` | DSN do Sentry, só em produção/Preview |
+| `midia/[[caminho]].js` | Entrega arquivos do R2 (Range, `?download=1`), sem login |
+| `midias/iniciar.js`, `parte.js`, `concluir.js`, `abortar.js` | Upload em partes |
+| `midias/excluir.js` | Apaga uma mídia (R2 + banco) |
+| `perfil/foto.js` | PUT/DELETE da foto de perfil |
+| `push/evento.js` | Chamado pelo banco (`pg_net`/`pg_cron`) com segredo: manda os pushes |
+| `push/teste.js` | Notificação de teste para os próprios aparelhos |
+| `trello/anexar.js` | Anexa mídia no cartão |
+| `trello/quadros.js` | Lista os quadros da Bea |
+| `trello/sincronizar.js` | Trello → sistema, todos os quadros |
+| `trello/webhook.js` | Recebe os avisos do Trello (assinatura conferida) |
+| `trello/webhooks.js` | Cria/remove os webhooks (só produção) |
+
+### `testes/` e `e2e/`
+
+| Arquivo | O que testa | Banco de dev? |
+| --- | --- | --- |
+| `banco-dev.js` | Não é teste: acesso ao banco de dev e a trava `pular` (usado por `rls`, `backup` e o Playwright) | — |
+| `rls.test.js` | Regras de acesso (RLS e funções), criando e apagando Bea/clientes de teste | **sim** |
+| `backup.test.js` | Usuário `backup_leitura` pelo `psql` (precisa também de `BACKUP_LEITURA_DB_URL`) | **sim** |
+| `changelog.test.js` | Formato do `public/CHANGELOG.md` | não |
+| `conteudos.test.js` | Regras de arquivo por formato | não |
+| `erros.test.js` | Nada pessoal vai ao Sentry | não |
+| `midias.test.js` | Chaves de arquivo do R2 | não |
+| `trello.test.js` | Títulos dos cartões e assinatura do webhook | não |
+| `webpush.test.js` | Criptografia do push contra a RFC 8291 | não |
+| `e2e/fluxos.spec.js` | Ponta a ponta no Preview (Playwright) | **sim** |
+
+## Como fazer
+
+O detalhe está no `CLAUDE.md`; aqui só o caminho.
+
+**Uma tela nova**
+1. `public/<area>/<nome>/index.html` copiando uma página irmã (no `<head>`: `tema.js` e logo
+   depois `erros.js`; no fim, o `<script type="module">` da página).
+2. O JS da página em `public/assets/js/` (hoje `admin-<nome>.js` ou `cliente-<nome>.js`;
+   depois da etapa 3, `paginas/<area>/`), começando por `iniciarPagina(area, montar)` do `ui.js`.
+3. Leitura e escrita pelo Supabase (o RLS protege) ou por `chamarServidor('/api/...')`.
+4. Testar em ~375px e no computador (CLAUDE.md, "Como trabalhar").
+
+**Um endpoint novo**
+1. `functions/api/<grupo>/<nome>.js` exportando `onRequestGet`/`onRequestPost`/…
+2. Respostas por `responder` e acesso por `exigirAdmin`/`usuarioDaSessao` (`_lib/servidor.js`;
+   depois da etapa 1, `rota()` de `_lib/http.js`).
+3. Segredo só em variável do Cloudflare e no `.dev.vars` (CLAUDE.md, "Regras de segurança").
+   Envio para fora (e-mail, webhook) passa por `ehProducao` (CLAUDE.md, "Branches e ambientes").
+
+**Uma migração**
+1. `supabase/migrations/<aaaammddhhmmss>_<nome>.sql`, com RLS em toda tabela nova.
+2. Roda nos dois bancos (dev e produção); antes da produção, o backup à mão (CLAUDE.md,
+   "Backup do banco").
+3. Mexeu em policy ou função: ajustar `testes/rls.test.js` junto.
+
+## Testes
+
+```
+node --test "testes/*.test.js"                    # todos (os de banco só com o .dev.vars no banco de dev)
+TESTES_SEM_BANCO=1 node --test "testes/*.test.js" # só os sem banco (o mesmo do hook de commit)
+npm run e2e                                       # Playwright no Preview
+```
+
+Quando rodar cada um: CLAUDE.md, "Como trabalhar neste repositório".
