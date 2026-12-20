@@ -1,0 +1,7 @@
+node_modules/
+.wrangler/
+playwright-report/
+test-results/
+package-lock.json
+supabase/
+*.md

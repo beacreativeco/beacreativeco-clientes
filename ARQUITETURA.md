@@ -210,3 +210,25 @@ npm run e2e                                       # Playwright no Preview
 ```
 
 Quando rodar cada um: CLAUDE.md, "Como trabalhar neste repositório".
+
+## Lint e formatação
+
+Primeira vez (ou depois de mudar o `package.json`): `npm install`.
+
+```
+npm run lint               # ESLint: aponta problemas (variável sem uso, global inexistente…)
+npm run formatar:conferir  # Prettier: só diz quais arquivos estão fora do estilo
+npm run formatar           # Prettier: reescreve os arquivos no estilo
+```
+
+- **ESLint** (`eslint.config.js`): regras recomendadas do `@eslint/js`, com os globais de cada
+  ambiente: navegador em `public/` (`tema.js` e `sw.js` como script comum, o `sw.js` com os
+  globais de service worker), Workers em `functions/`, Node em `testes/`, `e2e/` e `*.config.js`.
+  Só problemas; estilo é com o Prettier.
+- **Prettier** (`.prettierrc.json`): imita o código atual (aspas simples, ponto e vírgula,
+  2 espaços, vírgula no fim de listas quebradas, `(x) =>`, linha até 140). `endOfLine: auto`
+  porque no Windows o Git entrega os arquivos com CRLF. Fora do Prettier (`.prettierignore`):
+  Markdown (o `CHANGELOG.md` é lido pela janela "Sobre" e os docs são escritos à mão),
+  `supabase/` e o `package-lock.json`.
+- **Ainda não aplicados**: o código atual tem problemas de lint e não está no formato do
+  Prettier. A formatação geral e as correções entram num commit próprio, sem nada misturado.
