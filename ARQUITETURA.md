@@ -130,6 +130,7 @@ Fora de `assets/js/`: `public/sw.js` (service worker do PWA, sem cache; mostra o
 | `http.js` | `responder` (JSON), `UUID` | quase todas as rotas, `auth.js` |
 | `banco.js` | `cabecalhosServidor`, `rest` (Supabase com chave de serviço) | rotas, `auth.js`, integrações; `testes/banco-dev.js` |
 | `auth.js` | `usuarioDaSessao`, `exigirAdmin`, `exigirAcessoConversa`, `exigirAcessoConversaDoCliente` | rotas com login |
+| `acesso.js` | `usuarioDoAuth`, `convitePendente` (conta no Supabase Auth e convite ainda não usado) | `convidar`, `clientes/acessos` |
 | `ambiente.js` | `ehProducao` (host), `bancoDeProducao`, hosts e URL do Supabase da produção | `convidar`, `erros/config`, `push/evento`, `trello/webhooks`, `trello.js`; testes |
 | `integracoes/armazenamento/midias.js` | Regras das chaves do R2 (pastas, tipos, limites, expiração) | rotas de mídia/conversa/perfil, `armazenamento.js`; `testes/midias.test.js` |
 | `integracoes/armazenamento/armazenamento.js` | Move os arquivos de um conteúdo para a pasta da situação | `api/conteudo/organizar` |
@@ -143,6 +144,7 @@ Fora de `assets/js/`: `public/sw.js` (service worker do PWA, sem cache; mostra o
 
 | Rota | O que faz |
 | --- | --- |
+| `clientes/acessos.js` | GET quem tem o convite ainda pendente (para a lista de clientes mostrar "Reenviar") |
 | `clientes/excluir.js` | GET resumo / POST exclui um cliente de vez (R2, conteúdos, login) |
 | `conteudo/organizar.js` | Depois de mudar a situação: arquivos na pasta certa do R2 e cartão do Trello |
 | `conversa/apagar.js` | Apaga mensagem (com o login de quem pediu) e o arquivo do R2 |
