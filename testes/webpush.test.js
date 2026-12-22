@@ -2,7 +2,7 @@
 // Se cifrar() mudar e o resultado não bater, nenhum aparelho consegue abrir os avisos.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { cifrar, deBase64url, paraBase64url } from '../functions/_lib/webpush.js';
+import { cifrar, deBase64url, paraBase64url } from '../functions/_lib/integracoes/webpush.js';
 
 const RFC = {
   texto: 'When I grow up, I want to be a watermelon',

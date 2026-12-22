@@ -1,7 +1,9 @@
 // POST /api/midias/iniciar  { conteudo_id, nome, tipo, tamanho }
 // Abre um upload em partes no R2 e devolve { chave, uploadId, tamanhoParte }.
-import { responder, exigirAdmin, rest, UUID } from '../../_lib/servidor.js';
-import { TIPOS, LIMITE_MB, TAMANHO_PARTE, pastaDoConteudo } from '../../_lib/midias.js';
+import { responder, UUID } from '../../_lib/http.js';
+import { exigirAdmin } from '../../_lib/auth.js';
+import { rest } from '../../_lib/banco.js';
+import { TIPOS, LIMITE_MB, TAMANHO_PARTE, pastaDoConteudo } from '../../_lib/integracoes/armazenamento/midias.js';
 
 export async function onRequestPost({ request, env }) {
   if (!env.MIDIAS) return responder(500, 'Armazenamento de arquivos não configurado.');

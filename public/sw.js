@@ -21,7 +21,7 @@ self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (event) => event.waitUntil(self.clients.claim()));
 
 // ---------------------------------------------------------------- notificações push
-// O servidor (functions/_lib/webpush.js) manda { titulo, corpo, url, tag }. Avisos com a
+// O servidor (functions/_lib/integracoes/webpush.js) manda { titulo, corpo, url, tag }. Avisos com a
 // mesma tag (a mesma conversa) se substituem em vez de empilhar. Se a pessoa já está com
 // aquela tela aberta e em foco, não avisa de novo (a própria tela mostra a novidade).
 const caminhoSeguro = (url) => (typeof url === 'string' && /^\/(?!\/)/.test(url) ? url : '/');

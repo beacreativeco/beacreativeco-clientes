@@ -4,7 +4,7 @@
 // GET /api/midia/perfil/<uuid>.jpg                    → foto de perfil
 // GET /api/midia/<conteudo_id>/<uuid>.<ext>?download=1 → baixa o original com o nome do arquivo
 // Sem login: a chave é impossível de adivinhar (decisão registrada no CLAUDE.md).
-import { CHAVE, CHAVE_CONVERSA, CHAVE_CONVERSA_CLIENTE, CHAVE_PERFIL, tipoDaChave } from '../../_lib/midias.js';
+import { CHAVE, CHAVE_CONVERSA, CHAVE_CONVERSA_CLIENTE, CHAVE_PERFIL, tipoDaChave } from '../../_lib/integracoes/armazenamento/midias.js';
 
 export async function onRequestGet(contexto) {
   return entregar(contexto, true);

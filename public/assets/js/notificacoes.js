@@ -1,7 +1,7 @@
 // Notificações push (Web Push): ativar neste aparelho, desligar, testar e ver os aparelhos.
 // A permissão do navegador só é pedida no toque em "Ativar notificações", nunca sozinha.
 // No iPhone/iPad só funciona com o sistema instalado na tela de início (iOS 16.4+).
-// Quem envia é o servidor (functions/_lib/webpush.js); quem mostra é o sw.js.
+// Quem envia é o servidor (functions/_lib/integracoes/webpush.js); quem mostra é o sw.js.
 import { supabase, chamarServidor } from './supabase.js';
 import { VAPID_PUBLIC_KEY } from './config.js';
 import { jaInstalado, ehIos, instalarAgora } from './instalar.js';

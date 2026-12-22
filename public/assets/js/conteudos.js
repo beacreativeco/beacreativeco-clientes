@@ -91,7 +91,7 @@ export function parametro(nome) {
 
 // ---------------------------------------------------------------- mídias
 // O que a Bea pode escolher. Antes de subir, otimizar.js transforma tudo em JPEG/MP4 leve
-// (o servidor, em functions/_lib/midias.js, só aceita o resultado).
+// (o servidor, em functions/_lib/integracoes/armazenamento/midias.js, só aceita o resultado).
 
 export const TIPOS_ARQUIVO = {
   'image/jpeg': 'imagem',

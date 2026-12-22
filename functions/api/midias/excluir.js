@@ -1,7 +1,9 @@
 // POST /api/midias/excluir  { midia_id }
 // Apaga o arquivo do R2 e a linha em `midias`.
-import { responder, exigirAdmin, rest, UUID } from '../../_lib/servidor.js';
-import { CHAVE, chaveDaUrl } from '../../_lib/midias.js';
+import { responder, UUID } from '../../_lib/http.js';
+import { exigirAdmin } from '../../_lib/auth.js';
+import { rest } from '../../_lib/banco.js';
+import { CHAVE, chaveDaUrl } from '../../_lib/integracoes/armazenamento/midias.js';
 
 export async function onRequestPost({ request, env }) {
   if (!env.MIDIAS) return responder(500, 'Armazenamento de arquivos não configurado.');

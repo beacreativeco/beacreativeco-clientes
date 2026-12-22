@@ -1,7 +1,8 @@
 // POST /api/midias/abortar  { chave, uploadId }
 // Cancela um upload em partes (o R2 descarta o que já tinha chegado).
-import { responder, exigirAdmin } from '../../_lib/servidor.js';
-import { CHAVE } from '../../_lib/midias.js';
+import { responder } from '../../_lib/http.js';
+import { exigirAdmin } from '../../_lib/auth.js';
+import { CHAVE } from '../../_lib/integracoes/armazenamento/midias.js';
 
 export async function onRequestPost({ request, env }) {
   if (!env.MIDIAS) return responder(500, 'Armazenamento de arquivos não configurado.');

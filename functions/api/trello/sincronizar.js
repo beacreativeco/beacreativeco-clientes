@@ -1,10 +1,12 @@
 // POST /api/trello/sincronizar  { cliente_id? }   (sem cliente_id: todos os clientes ligados a um quadro)
-// Trello → sistema, todos os quadros de uma vez (regras em functions/_lib/trello-sincronizar.js).
+// Trello → sistema, todos os quadros de uma vez (regras em functions/_lib/integracoes/trello/sincronizar.js).
 // Chamado ao abrir o Calendário e pelo botão. Com o webhook ligado, o Trello já avisa cada
 // mudança sozinho (/api/trello/webhook); isto fica como conferência geral.
-import { responder, exigirAdmin, rest, UUID } from '../../_lib/servidor.js';
-import { trelloConfigurado } from '../../_lib/trello.js';
-import { sincronizarQuadro } from '../../_lib/trello-sincronizar.js';
+import { responder, UUID } from '../../_lib/http.js';
+import { exigirAdmin } from '../../_lib/auth.js';
+import { rest } from '../../_lib/banco.js';
+import { trelloConfigurado } from '../../_lib/integracoes/trello/trello.js';
+import { sincronizarQuadro } from '../../_lib/integracoes/trello/sincronizar.js';
 
 export async function onRequestPost({ request, env }) {
   const { resposta } = await exigirAdmin(request, env);

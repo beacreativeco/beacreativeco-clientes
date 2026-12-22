@@ -7,7 +7,7 @@
 //
 // Cuidado com o limite de 50 requisições por chamada (Cloudflare gratuito): tudo em lote,
 // umas 8 por quadro, não importa quantos cartões.
-import { rest } from './servidor.js';
+import { rest } from '../../banco.js';
 import { trello, quadroLiberado, AVISO_QUADRO_DE_TESTE, lerTitulo, ehSeparador, etapasDoCartao, LISTA_DE_ENTREGAS } from './trello.js';
 
 const AVISO_SAIU = 'O cartão saiu das listas de entregas do Trello (arquivado, apagado ou movido).';

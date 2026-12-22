@@ -3,7 +3,7 @@
 // `pular` traz o motivo e nenhum teste faz chamada nenhuma.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { cabecalhosServidor } from '../functions/_lib/servidor.js';
+import { cabecalhosServidor } from '../functions/_lib/banco.js';
 import { SUPABASE_PRODUCAO } from '../functions/_lib/ambiente.js';
 
 const ler = (caminho) => { try { return readFileSync(new URL(caminho, import.meta.url), 'utf8'); } catch { return ''; } };

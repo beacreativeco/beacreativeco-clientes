@@ -3,9 +3,11 @@
 // que é a que está no R2 (o original fica só no computador da Bea e no Drive).
 // Trello grátis aceita anexo de até 10 MB: acima disso, anexa o link do arquivo no sistema.
 // Grava em `midias` quando e como foi, para o editor mostrar "✓ No Trello".
-import { responder, exigirAdmin, rest, UUID } from '../../_lib/servidor.js';
-import { trello, trelloConfigurado, quadroLiberado, AVISO_QUADRO_DE_TESTE } from '../../_lib/trello.js';
-import { chaveDaUrl, tipoDaChave } from '../../_lib/midias.js';
+import { responder, UUID } from '../../_lib/http.js';
+import { exigirAdmin } from '../../_lib/auth.js';
+import { rest } from '../../_lib/banco.js';
+import { trello, trelloConfigurado, quadroLiberado, AVISO_QUADRO_DE_TESTE } from '../../_lib/integracoes/trello/trello.js';
+import { chaveDaUrl, tipoDaChave } from '../../_lib/integracoes/armazenamento/midias.js';
 
 const LIMITE_ANEXO = 10 * 1024 * 1024;
 

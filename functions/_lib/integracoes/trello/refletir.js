@@ -4,7 +4,7 @@
 //   - o anexo "Abrir no sistema de aprovação" (só com SITE_URL, ou seja, com o site no ar).
 // Pode rodar de novo à vontade: o que já está no cartão não se repete.
 // Chamado por /api/conteudo/organizar, depois de cada mudança de situação.
-import { rest } from './servidor.js';
+import { rest } from '../../banco.js';
 import { trello, quadroLiberado, AVISO_QUADRO_DE_TESTE } from './trello.js';
 
 const AGUARDANDO = { nome: 'AGUARDANDO APROVAÇÃO', cor: 'yellow' };

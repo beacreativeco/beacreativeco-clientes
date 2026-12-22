@@ -3,9 +3,9 @@
 // Sem login (quem chama é o Trello): vale a assinatura X-Trello-Webhook, conferida com
 // TRELLO_API_SECRET. Responde na hora e sincroniza o quadro em seguida (waitUntil), porque o
 // Trello desiste se a resposta demora.
-import { rest } from '../../_lib/servidor.js';
-import { webhookConfigurado, variaveisFaltando, assinaturaValida, acaoInteressa } from '../../_lib/trello-webhook.js';
-import { sincronizarQuadro } from '../../_lib/trello-sincronizar.js';
+import { rest } from '../../_lib/banco.js';
+import { webhookConfigurado, variaveisFaltando, assinaturaValida, acaoInteressa } from '../../_lib/integracoes/trello/webhook.js';
+import { sincronizarQuadro } from '../../_lib/integracoes/trello/sincronizar.js';
 
 export function onRequestHead() {
   return new Response(null, { status: 200 });

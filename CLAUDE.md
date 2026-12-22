@@ -16,7 +16,7 @@ Portal onde a BeaCreative (agência de social media da Beatriz) envia conteúdos
 - **Não criar outras branches além da `dev` sem avisar o Victor antes:** a Cloudflare está em "All non-Production branches", então qualquer branch nova vira um Preview publicado.
 - **Só juntar a `dev` na `main` quando o Victor disser "pode subir pra produção".** Aí, na `main`: subir a versão, entrada no `public/CHANGELOG.md`, commit `Versão X.Y.Z`, tag e Release (ver "Versão"). Depois, trazer a `main` de volta para a `dev`.
 - Na `dev`, o `ROADMAP.md` é atualizado a cada entrega, mas a versão e o CHANGELOG só mudam na subida para produção.
-- O Preview e o localhost usam o **Supabase de desenvolvimento** (`dwhpwlxnhxkmklrokxhq`, mesmas migrações; o `config.js` escolhe pelo endereço: só `dev.beacreativeco-clientes.pages.dev` e localhost) e o **R2 `beacreativeco-midias-dev`** (binding `MIDIAS` do Preview). Migração nova roda nos dois bancos. Fora do banco da produção, o Trello só mexe nos quadros de `TRELLO_QUADROS_TESTE` (`quadroLiberado` em `functions/_lib/trello.js`).
+- O Preview e o localhost usam o **Supabase de desenvolvimento** (`dwhpwlxnhxkmklrokxhq`, mesmas migrações; o `config.js` escolhe pelo endereço: só `dev.beacreativeco-clientes.pages.dev` e localhost) e o **R2 `beacreativeco-midias-dev`** (binding `MIDIAS` do Preview). Migração nova roda nos dois bancos. Fora do banco da produção, o Trello só mexe nos quadros de `TRELLO_QUADROS_TESTE` (`quadroLiberado` em `functions/_lib/integracoes/trello/trello.js`).
 - **Webhooks do Trello e e-mails para clientes reais só pela produção.** No Preview (e no localhost), nada registra webhook nem manda e-mail para cliente de verdade: `ehProducao(request)` em `functions/_lib/ambiente.js` (só o host `clientes.beacreativeco.com.br`) protege `/api/trello/webhooks`, e todo envio de e-mail novo (avisos, item 6) tem que passar pela mesma checagem. O convite (`/api/convidar`) é disparado à mão pela Bea; fora do banco da produção (`bancoDeProducao`) não sai e-mail: o servidor gera o link (`admin/generate_link`) e a tela copia, para abrir numa janela anônima.
 - Cloudflare (Settings → Builds & deployments): branch de produção `main`; Preview com a `dev` liberada. As variáveis e o binding `MIDIAS` precisam existir também no ambiente Preview. No Supabase, as Redirect URLs incluem `https://dev.beacreativeco-clientes.pages.dev/` e `…/definir-senha/`.
 
@@ -42,7 +42,7 @@ Portal onde a BeaCreative (agência de social media da Beatriz) envia conteúdos
   - Vídeos: Mediabunny (WebCodecs, aceleração do computador) em H.264, lado menor até 1080, até 30 fps, ~4 Mbps, áudio AAC, com barra de progresso. Navegador sem suporte: o envio é recusado (nunca sobe o original).
   - O servidor só aceita o resultado otimizado: JPEG até 8 MB e MP4 até 300 MB.
   - Baixar: quando o original não está no sistema, o botão aponta pro Drive (`drive_url` do conteúdo).
-- **Pastas (prefixos) no bucket**, cada uma com a sua Lifecycle Rule no R2 (`functions/_lib/midias.js`):
+- **Pastas (prefixos) no bucket**, cada uma com a sua Lifecycle Rule no R2 (`functions/_lib/integracoes/armazenamento/midias.js`):
   - `trabalho/<conteudo_id>/…` (rascunho, com o cliente, em ajuste, versões antigas, conversa): **sem regra**.
   - `aprovados/<conteudo_id>/…`: regra **"apagar 30 dias depois"** (`DIAS_APROVADOS`).
   - `vitrine/<conteudo_id>/…` (`na_vitrine`): **nunca** apagados (nenhuma regra com esse prefixo).
@@ -51,7 +51,7 @@ Portal onde a BeaCreative (agência de social media da Beatriz) envia conteúdos
   - Nunca criar regra de exclusão sem prefixo (pegaria a vitrine).
   - `conversa/<cliente_id>/…` (imagem e áudio mandados na conversa sem conteúdo): regra **"apagar 30 dias depois"** (`DIAS_CONVERSA`). Com conteúdo, o arquivo da conversa fica na pasta do conteúdo (`<pasta>/<conteudo_id>/conversa/`) e muda com ele.
   - Chaves antigas, sem pasta (`<conteudo_id>/…`), continuam válidas e contam como trabalho.
-- **Mudança de pasta:** o arquivo nasce na pasta da situação do conteúdo e, quando a situação muda, `/api/conteudo/organizar` (chamado pela página depois de enviar, retirar, aprovar ou pedir ajuste) copia para a pasta nova, atualiza o banco e só então apaga a chave antiga (`functions/_lib/armazenamento.js`). Como a cópia é um objeto novo, a regra do R2 conta a partir da aprovação. O mesmo endpoint acerta o cartão do Trello.
+- **Mudança de pasta:** o arquivo nasce na pasta da situação do conteúdo e, quando a situação muda, `/api/conteudo/organizar` (chamado pela página depois de enviar, retirar, aprovar ou pedir ajuste) copia para a pasta nova, atualiza o banco e só então apaga a chave antiga (`functions/_lib/integracoes/armazenamento/armazenamento.js`). Como a cópia é um objeto novo, a regra do R2 conta a partir da aprovação. O mesmo endpoint acerta o cartão do Trello.
 - **Expiração na tela:** `midias.expira_em` e `mensagens.arquivo_expira_em` (data em que o R2 apaga). Passou da data, ou o arquivo deu 404: a tela mostra "Arquivo expirado, veja no Drive" com o link, nunca imagem quebrada (prévia, editor e conversa).
 - **Espaço usado:** página Clientes, pela função `espaco_usado()` (soma de `midias.tamanho_mb` e `mensagens.arquivo_mb` não expirados, aproximada; só admin); aviso a partir de 8 GB.
 
@@ -104,7 +104,7 @@ Portal onde a BeaCreative (agência de social media da Beatriz) envia conteúdos
 
 ## Notificações push
 
-- Web Push com VAPID, sem pacote npm: `functions/_lib/webpush.js` (criptografia `aes128gcm` da RFC 8291 e JWT ES256 com o WebCrypto). `avisarUsuario(env, userId, { titulo, corpo, url, tag })` manda para todos os aparelhos da pessoa e apaga os que respondem 404/410.
+- Web Push com VAPID, sem pacote npm: `functions/_lib/integracoes/webpush.js` (criptografia `aes128gcm` da RFC 8291 e JWT ES256 com o WebCrypto). `avisarUsuario(env, userId, { titulo, corpo, url, tag })` manda para todos os aparelhos da pessoa e apaga os que respondem 404/410.
 - Aparelhos em `push_aparelhos` (cada um vê e remove os seus; inclui só por `registrar_aparelho`). Front em `public/assets/js/notificacoes.js` (seção "Notificações" do Meu perfil, Bea e cliente); permissão pedida só no toque em "Ativar notificações". iPhone/iPad: só com o sistema instalado na tela de início.
 - `public/sw.js` mostra o aviso (mesma `tag` substitui; `icon` colorido e `badge` em `public/badge-96x96.png`, monograma branco puro sobre transparente, porque o Android usa só a transparência do ícone pequeno da barra de status) e, ao tocar, abre `url` (só caminhos do próprio site). Com a tela do aviso aberta e em foco, não mostra, exceto no Safari (o WebKit cancela a inscrição de quem recebe push sem aviso).
 - À vista (`sino.js`, montado por `ui.js` e pelo menu do perfil): sino no topo (pontinho enquanto não ativado; depois o número de novidades e a lista), faixa nas telas iniciais ("Agora não" esconde por um dia), item "Notificações" no menu do perfil e a janela "Como liberar" quando a permissão está bloqueada. Instalar no iPhone: `navegadorIos()` em `instalar.js` dá o passo a passo de Safari, Chrome, Edge e Firefox (Safari só no iOS < 16.4 ou em navegador sem a opção).

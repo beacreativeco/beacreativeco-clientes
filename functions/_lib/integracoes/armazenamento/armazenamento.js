@@ -3,7 +3,7 @@
 // nunca ficar um link quebrado no meio. A cópia é um objeto novo, então a regra de exclusão
 // do R2 começa a contar a partir da mudança (ex.: 30 dias depois da aprovação).
 // Pode rodar de novo à vontade: o que já está na pasta certa não é tocado.
-import { rest } from './servidor.js';
+import { rest } from '../../banco.js';
 import { CHAVE, CHAVE_CONVERSA, chaveDaUrl, urlDaChave, pastaDaChave, chaveNaPasta, pastaDoConteudo, expiraEm } from './midias.js';
 
 export async function organizarArquivos(env, conteudoId) {

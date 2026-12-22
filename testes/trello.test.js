@@ -3,8 +3,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createHmac, randomUUID } from 'node:crypto';
-import { lerTitulo, ehSeparador, etapasDoCartao, quadroLiberado } from '../functions/_lib/trello.js';
-import { assinaturaValida, acaoInteressa } from '../functions/_lib/trello-webhook.js';
+import { lerTitulo, ehSeparador, etapasDoCartao, quadroLiberado } from '../functions/_lib/integracoes/trello/trello.js';
+import { assinaturaValida, acaoInteressa } from '../functions/_lib/integracoes/trello/webhook.js';
 
 const OUTUBRO = new Date(2026, 9, 1);
 

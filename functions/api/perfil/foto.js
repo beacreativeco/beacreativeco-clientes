@@ -2,8 +2,10 @@
 // DELETE /api/perfil/foto   → tira a foto (volta às iniciais)
 // Foto de perfil em perfil/<uuid>.jpg; apaga a anterior. Serve aos dois lados:
 // a Bea grava em admins.foto_url; o cliente (login ativo) em clientes.contato_foto_url.
-import { responder, rest, usuarioDaSessao } from '../../_lib/servidor.js';
-import { CHAVE_PERFIL, LIMITE_FOTO_PERFIL_MB, urlDaChave, chaveDaUrl } from '../../_lib/midias.js';
+import { responder } from '../../_lib/http.js';
+import { rest } from '../../_lib/banco.js';
+import { usuarioDaSessao } from '../../_lib/auth.js';
+import { CHAVE_PERFIL, LIMITE_FOTO_PERFIL_MB, urlDaChave, chaveDaUrl } from '../../_lib/integracoes/armazenamento/midias.js';
 
 const LIMITE = LIMITE_FOTO_PERFIL_MB * 1024 * 1024;
 

@@ -2,8 +2,10 @@
 // Antes de excluir um rascunho: tira do R2 todos os arquivos da conversa dele. As mensagens
 // escritas só para a Bea (no rascunho) vão embora; as que o cliente já viu (o conteúdo foi
 // retirado da aprovação) ficam na conversa dele, sem o conteúdo, com o arquivo como expirado.
-import { responder, exigirAdmin, rest, UUID } from '../../_lib/servidor.js';
-import { PASTAS } from '../../_lib/midias.js';
+import { responder, UUID } from '../../_lib/http.js';
+import { exigirAdmin } from '../../_lib/auth.js';
+import { rest } from '../../_lib/banco.js';
+import { PASTAS } from '../../_lib/integracoes/armazenamento/midias.js';
 
 export async function onRequestPost({ request, env }) {
   if (!env.MIDIAS) return responder(500, 'Armazenamento de arquivos não configurado.');

@@ -55,7 +55,7 @@ direto com o Supabase ou com `/api` e terá essa parte levada para `dados/` na e
 
 | Arquivo | O que faz | Quem usa |
 | --- | --- | --- |
-| `config.js` | URL e chave publishable do Supabase (dev ou produção pelo endereço), IDs do Google, chave VAPID pública | `supabase.js`, `drive.js`, `notificacoes.js`; no servidor `_lib/webpush.js` e `api/conversa/apagar.js`; `testes/banco-dev.js` lê o texto |
+| `config.js` | URL e chave publishable do Supabase (dev ou produção pelo endereço), IDs do Google, chave VAPID pública | `supabase.js`, `drive.js`, `notificacoes.js`; no servidor `_lib/integracoes/webpush.js` e `api/conversa/apagar.js`; `testes/banco-dev.js` lê o texto |
 | `supabase.js` | Cria o cliente Supabase (CDN) e `chamarServidor()` para `/api/...` com o login | quase todos |
 | `auth.js` | Quem está logado (admin ou cliente), entrar (senha/Google), sair, nova senha, `protegerPagina`, `ROTAS` | todas as páginas, `ui.js`, `perfil-menu.js`, `perfil-comum.js`. Banco |
 | `erros.js` | Sentry só em produção/Preview, limpando dados pessoais (`limpar`) | as 12 páginas HTML; `testes/erros.test.js` |
@@ -125,17 +125,19 @@ Fora de `assets/js/`: `public/sw.js` (service worker do PWA, sem cache; mostra o
 
 `functions/_lib/` (com `_`: não vira rota)
 
-| Arquivo | O que faz | Quem usa | Vai para |
-| --- | --- | --- | --- |
-| `servidor.js` | `responder` (JSON), `cabecalhosServidor`, `rest` (Supabase com chave de serviço), `usuarioDaSessao`, `exigirAdmin`, `exigirAcessoConversa*`, `UUID` | quase todas as rotas, `armazenamento`, `trello-*`, `webpush`; `testes/banco-dev.js` | `http.js`, `auth.js`, `banco.js` |
-| `ambiente.js` | `ehProducao` (host), `bancoDeProducao`, hosts e URL do Supabase da produção | `convidar`, `erros/config`, `push/evento`, `trello/webhooks`, `trello.js`; testes | fica |
-| `midias.js` | Regras das chaves do R2 (pastas, tipos, limites, expiração) | rotas de mídia/conversa/perfil, `armazenamento`; `testes/midias.test.js` | `integracoes/armazenamento` |
-| `armazenamento.js` | Move os arquivos de um conteúdo para a pasta da situação | `api/conteudo/organizar` | `integracoes/armazenamento` |
-| `trello.js` | API do Trello, leitura do título dos cartões, quadros liberados fora da produção | rotas `trello/*`, `conteudo/organizar`, `trello-*`; `testes/trello.test.js` | `integracoes/trello/` |
-| `trello-refletir.js` | Sistema → Trello (etiquetas, comentários, anexo) | `api/conteudo/organizar` | `integracoes/trello/` |
-| `trello-sincronizar.js` | Trello → sistema, um quadro | `trello/sincronizar`, `trello/webhook` | `integracoes/trello/` |
-| `trello-webhook.js` | Assinatura e gestão dos webhooks do Trello | `trello/webhook`, `trello/webhooks`; `testes/trello.test.js` | `integracoes/trello/` |
-| `webpush.js` | Web Push sem npm (RFC 8291 + VAPID) | `push/evento`, `push/teste`; `testes/webpush.test.js` | `integracoes/webpush` |
+| Arquivo | O que faz | Quem usa |
+| --- | --- | --- |
+| `http.js` | `responder` (JSON), `UUID` | quase todas as rotas, `auth.js` |
+| `banco.js` | `cabecalhosServidor`, `rest` (Supabase com chave de serviço) | rotas, `auth.js`, integrações; `testes/banco-dev.js` |
+| `auth.js` | `usuarioDaSessao`, `exigirAdmin`, `exigirAcessoConversa`, `exigirAcessoConversaDoCliente` | rotas com login |
+| `ambiente.js` | `ehProducao` (host), `bancoDeProducao`, hosts e URL do Supabase da produção | `convidar`, `erros/config`, `push/evento`, `trello/webhooks`, `trello.js`; testes |
+| `integracoes/armazenamento/midias.js` | Regras das chaves do R2 (pastas, tipos, limites, expiração) | rotas de mídia/conversa/perfil, `armazenamento.js`; `testes/midias.test.js` |
+| `integracoes/armazenamento/armazenamento.js` | Move os arquivos de um conteúdo para a pasta da situação | `api/conteudo/organizar` |
+| `integracoes/trello/trello.js` | API do Trello, leitura do título dos cartões, quadros liberados fora da produção | rotas `trello/*`, `conteudo/organizar`, os outros do Trello; `testes/trello.test.js` |
+| `integracoes/trello/refletir.js` | Sistema → Trello (etiquetas, comentários, anexo) | `api/conteudo/organizar` |
+| `integracoes/trello/sincronizar.js` | Trello → sistema, um quadro | `trello/sincronizar`, `trello/webhook` |
+| `integracoes/trello/webhook.js` | Assinatura e gestão dos webhooks do Trello | `trello/webhook`, `trello/webhooks`; `testes/trello.test.js` |
+| `integracoes/webpush.js` | Web Push sem npm (RFC 8291 + VAPID) | `push/evento`, `push/teste`; `testes/webpush.test.js` |
 
 `functions/api/` (cada arquivo é uma rota; quem chama é o front, salvo indicação)
 
@@ -190,7 +192,7 @@ O detalhe está no `CLAUDE.md`; aqui só o caminho.
 
 **Um endpoint novo**
 1. `functions/api/<grupo>/<nome>.js` exportando `onRequestGet`/`onRequestPost`/…
-2. Respostas por `responder` e acesso por `exigirAdmin`/`usuarioDaSessao` (`_lib/servidor.js`;
+2. Respostas por `responder` e acesso por `exigirAdmin`/`usuarioDaSessao` (`_lib/http.js` e `_lib/auth.js`;
    depois da etapa 1, `rota()` de `_lib/http.js`).
 3. Segredo só em variável do Cloudflare e no `.dev.vars` (CLAUDE.md, "Regras de segurança").
    Envio para fora (e-mail, webhook) passa por `ehProducao` (CLAUDE.md, "Branches e ambientes").

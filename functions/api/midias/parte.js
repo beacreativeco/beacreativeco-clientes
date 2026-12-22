@@ -1,7 +1,8 @@
 // PUT /api/midias/parte?chave=...&uploadId=...&n=1   (corpo = bytes da parte)
 // Devolve { partNumber, etag } para o navegador guardar até concluir.
-import { responder, exigirAdmin } from '../../_lib/servidor.js';
-import { CHAVE, TAMANHO_PARTE } from '../../_lib/midias.js';
+import { responder } from '../../_lib/http.js';
+import { exigirAdmin } from '../../_lib/auth.js';
+import { CHAVE, TAMANHO_PARTE } from '../../_lib/integracoes/armazenamento/midias.js';
 
 export async function onRequestPut({ request, env }) {
   if (!env.MIDIAS) return responder(500, 'Armazenamento de arquivos não configurado.');

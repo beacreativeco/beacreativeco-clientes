@@ -1,8 +1,8 @@
 // Webhook do Trello: o próprio Trello avisa /api/trello/webhook a cada mudança num quadro ligado
-// a um cliente, e o sistema sincroniza só aquele quadro (functions/_lib/trello-sincronizar.js).
+// a um cliente, e o sistema sincroniza só aquele quadro (functions/_lib/integracoes/trello/sincronizar.js).
 // Só funciona com o site no ar (o Trello precisa alcançar SITE_URL) e com TRELLO_API_SECRET,
 // que confere a assinatura de cada aviso (ninguém de fora consegue disparar sincronizações).
-import { rest } from './servidor.js';
+import { rest } from '../../banco.js';
 import { trello, trelloConfigurado } from './trello.js';
 
 const NECESSARIAS = ['TRELLO_API_KEY', 'TRELLO_TOKEN', 'TRELLO_API_SECRET', 'SITE_URL'];

@@ -4,8 +4,10 @@
 //   com conteúdo: <pasta do conteúdo>/<conteudo_id>/conversa/<uuid>.<ext> (segue o conteúdo)
 //   sem conteúdo: conversa/<cliente_id>/<uuid>.<ext> (o R2 apaga 30 dias depois)
 // A mensagem é criada depois pelo navegador, e o RLS confere que o arquivo é da pasta certa.
-import { responder, exigirAcessoConversa, exigirAcessoConversaDoCliente, rest, UUID } from '../../_lib/servidor.js';
-import { TIPOS_CONVERSA, urlDaChave, pastaDoConteudo, expiraEm } from '../../_lib/midias.js';
+import { responder, UUID } from '../../_lib/http.js';
+import { exigirAcessoConversa, exigirAcessoConversaDoCliente } from '../../_lib/auth.js';
+import { rest } from '../../_lib/banco.js';
+import { TIPOS_CONVERSA, urlDaChave, pastaDoConteudo, expiraEm } from '../../_lib/integracoes/armazenamento/midias.js';
 
 export async function onRequestPut({ request, env }) {
   if (!env.MIDIAS) return responder(500, 'Armazenamento de arquivos não configurado.');

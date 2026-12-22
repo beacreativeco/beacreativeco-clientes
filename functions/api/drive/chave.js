@@ -2,7 +2,8 @@
 // Chave de API do Google Picker. O Picker roda no navegador e precisa dela, mas a chave
 // não fica no Git nem nos arquivos públicos: vem de GOOGLE_API_KEY (Cloudflare/.dev.vars)
 // e só para a Bea logada. No Google Cloud, a chave fica restrita aos sites e à Picker API.
-import { responder, exigirAdmin } from '../../_lib/servidor.js';
+import { responder } from '../../_lib/http.js';
+import { exigirAdmin } from '../../_lib/auth.js';
 
 export async function onRequestGet({ request, env }) {
   const { resposta } = await exigirAdmin(request, env);

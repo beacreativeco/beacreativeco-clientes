@@ -2,7 +2,7 @@
 // dos cartões no padrão combinado: "13/10 · Reels · Título" (data e formato no título,
 // como no quadro do Casa Coelho; a "Data de entrega" do Trello fica livre para a Bea).
 
-import { bancoDeProducao } from './ambiente.js';
+import { bancoDeProducao } from '../../ambiente.js';
 
 const API = 'https://api.trello.com/1';
 

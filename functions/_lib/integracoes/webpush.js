@@ -4,8 +4,8 @@
 //
 // Segredos: VAPID_PRIVATE_KEY (o "d" da chave P-256, base64url) e VAPID_SUBJECT
 // (https://… ou mailto:…). A chave pública fica em public/assets/js/config.js.
-import { rest } from './servidor.js';
-import { VAPID_PUBLIC_KEY } from '../../public/assets/js/config.js';
+import { rest } from '../banco.js';
+import { VAPID_PUBLIC_KEY } from '../../../public/assets/js/config.js';
 
 const texto = new TextEncoder();
 

@@ -3,7 +3,9 @@
 // conta criada ao cadastro (clientes.user_id). Só a admin pode chamar.
 // Usa a chave secreta, por isso roda aqui e nunca no navegador.
 // Fora do banco da produção, não manda e-mail: gera o link do convite e devolve para a Bea copiar.
-import { responder, exigirAdmin, rest, cabecalhosServidor, UUID } from '../_lib/servidor.js';
+import { responder, UUID } from '../_lib/http.js';
+import { exigirAdmin } from '../_lib/auth.js';
+import { rest, cabecalhosServidor } from '../_lib/banco.js';
 import { bancoDeProducao } from '../_lib/ambiente.js';
 
 export async function onRequestPost({ request, env }) {

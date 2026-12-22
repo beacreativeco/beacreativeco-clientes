@@ -6,9 +6,10 @@
 // Cada evento é reservado em push_eventos antes de enviar: o banco chama a produção e o
 // Preview, e só o primeiro envia. Fora da produção, só clientes de teste (PUSH_SO_CLIENTES,
 // ids separados por vírgula): cliente de verdade só recebe aviso pela produção.
-import { responder, rest, UUID } from '../../_lib/servidor.js';
+import { responder, UUID } from '../../_lib/http.js';
+import { rest } from '../../_lib/banco.js';
 import { ehProducao } from '../../_lib/ambiente.js';
-import { avisarUsuario } from '../../_lib/webpush.js';
+import { avisarUsuario } from '../../_lib/integracoes/webpush.js';
 
 const PREVIA = 120;
 

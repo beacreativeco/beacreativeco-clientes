@@ -9,8 +9,10 @@
 //
 // Regras: só com o acesso suspenso, ou de quem nunca teve login; e o nome digitado precisa
 // bater com o do cadastro. O Trello não é tocado (os cartões são da Bea).
-import { responder, exigirAdmin, rest, cabecalhosServidor, UUID } from '../../_lib/servidor.js';
-import { PASTAS, CHAVE_PERFIL, chaveDaUrl } from '../../_lib/midias.js';
+import { responder, UUID } from '../../_lib/http.js';
+import { exigirAdmin } from '../../_lib/auth.js';
+import { rest, cabecalhosServidor } from '../../_lib/banco.js';
+import { PASTAS, CHAVE_PERFIL, chaveDaUrl } from '../../_lib/integracoes/armazenamento/midias.js';
 
 async function carregar(env, clienteId) {
   const [cliente] = (await rest(env,

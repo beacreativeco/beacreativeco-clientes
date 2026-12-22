@@ -1,7 +1,8 @@
 // GET /api/trello/quadros → { quadros: [{ id, nome }] }
 // Os quadros abertos da conta da Bea, para ligar cada cliente ao dela. Só a admin.
-import { responder, exigirAdmin } from '../../_lib/servidor.js';
-import { trello, trelloConfigurado, quadroLiberado } from '../../_lib/trello.js';
+import { responder } from '../../_lib/http.js';
+import { exigirAdmin } from '../../_lib/auth.js';
+import { trello, trelloConfigurado, quadroLiberado } from '../../_lib/integracoes/trello/trello.js';
 
 export async function onRequestGet({ request, env }) {
   const { resposta } = await exigirAdmin(request, env);

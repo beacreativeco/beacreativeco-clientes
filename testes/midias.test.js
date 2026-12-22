@@ -6,7 +6,7 @@ import {
   CHAVE, CHAVE_CONVERSA, CHAVE_CONVERSA_CLIENTE, CHAVE_PERFIL,
   conteudoDaChave, pastaDaChave, pastaDoConteudo, chaveNaPasta, expiraEm,
   tipoDaChave, urlDaChave, chaveDaUrl,
-} from '../functions/_lib/midias.js';
+} from '../functions/_lib/integracoes/armazenamento/midias.js';
 
 const A = '0b6f1f3e-5c2d-4a7b-9e8f-1a2b3c4d5e6f';
 const B = 'c9d8e7f6-a5b4-4c3d-8e2f-1a0b9c8d7e6f';
