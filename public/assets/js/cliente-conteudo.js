@@ -30,8 +30,12 @@ iniciarPagina('cliente', async ({ perfil }) => {
   cliente = cad.data;
 
   const [m, bea] = await Promise.all([
-    supabase.from('midias').select('id, tipo, arquivo_url, ordem, expira_em')
-      .eq('conteudo_id', id).eq('versao', conteudo.versao_atual).order('ordem'),
+    supabase
+      .from('midias')
+      .select('id, tipo, arquivo_url, ordem, expira_em')
+      .eq('conteudo_id', id)
+      .eq('versao', conteudo.versao_atual)
+      .order('ordem'),
     supabase.rpc('perfil_bea').maybeSingle(),
   ]);
   if (m.error) throw m.error;
@@ -206,7 +210,6 @@ async function decidir(botao, chamada, sucesso) {
 function organizarDepois(id) {
   chamarServidor('/api/conteudo/organizar', { metodo: 'POST', corpo: { conteudo_id: id } }).catch(console.error);
 }
-
 
 function mostrarErro(texto) {
   const aviso = $('aviso');

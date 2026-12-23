@@ -79,7 +79,9 @@ export async function gravar({ aoTempo = () => {}, aoLimite = () => {}, aoNivel 
   const tipo = FORMATOS.find((f) => MediaRecorder.isTypeSupported(f)) ?? '';
   const gravador = new MediaRecorder(stream, { ...(tipo && { mimeType: tipo }), audioBitsPerSecond: 64000 });
   const partes = [];
-  gravador.addEventListener('dataavailable', (e) => { if (e.data.size) partes.push(e.data); });
+  gravador.addEventListener('dataavailable', (e) => {
+    if (e.data.size) partes.push(e.data);
+  });
 
   const volume = medidorDeVolume(stream);
   const niveis = [];

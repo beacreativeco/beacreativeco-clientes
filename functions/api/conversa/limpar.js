@@ -29,7 +29,9 @@ export async function onRequestPost({ request, env }) {
 
   await rest(env, `mensagens?conteudo_id=eq.${conteudoId}&so_bea=is.true`, { metodo: 'DELETE', retornar: false });
   await rest(env, `mensagens?conteudo_id=eq.${conteudoId}&arquivo_url=not.is.null`, {
-    metodo: 'PATCH', retornar: false, corpo: { arquivo_expira_em: new Date().toISOString() },
+    metodo: 'PATCH',
+    retornar: false,
+    corpo: { arquivo_expira_em: new Date().toISOString() },
   });
 
   return responder(200, null, { apagados });

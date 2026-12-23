@@ -13,8 +13,8 @@ const API = 'https://www.googleapis.com/drive/v3';
 const UPLOAD = 'https://www.googleapis.com/upload/drive/v3/files';
 const PARTE = 8 * 1024 * 1024; // múltiplo de 256 KiB, como o Google exige
 
-let token = null;       // { valor, expira } (ms)
-let cliente = null;     // google.accounts.oauth2 token client
+let token = null; // { valor, expira } (ms)
+let cliente = null; // google.accounts.oauth2 token client
 const scripts = new Map();
 
 export const driveConfigurado = () => Boolean(GOOGLE_CLIENT_ID && GOOGLE_APP_ID);
@@ -27,15 +27,18 @@ export function idDaPasta(url) {
 
 function carregar(src) {
   if (!scripts.has(src)) {
-    scripts.set(src, new Promise((resolve, reject) => {
-      const s = Object.assign(document.createElement('script'), { src, async: true });
-      s.onload = resolve;
-      s.onerror = () => {
-        scripts.delete(src);
-        reject(new Error('Não foi possível falar com o Google. Confira a internet e tente de novo.'));
-      };
-      document.head.append(s);
-    }));
+    scripts.set(
+      src,
+      new Promise((resolve, reject) => {
+        const s = Object.assign(document.createElement('script'), { src, async: true });
+        s.onload = resolve;
+        s.onerror = () => {
+          scripts.delete(src);
+          reject(new Error('Não foi possível falar com o Google. Confira a internet e tente de novo.'));
+        };
+        document.head.append(s);
+      }),
+    );
   }
   return scripts.get(src);
 }
@@ -59,9 +62,14 @@ export async function conectarDrive() {
       token = { valor: resp.access_token, expira: Date.now() + Number(resp.expires_in) * 1000 };
       resolve(token.valor);
     };
-    cliente.error_callback = (erro) => reject(new Error(erro?.type === 'popup_closed'
-      ? 'A janela do Google foi fechada antes de liberar o Drive.'
-      : 'O navegador bloqueou a janela do Google. Clique em "Enviar pro Drive" de novo.'));
+    cliente.error_callback = (erro) =>
+      reject(
+        new Error(
+          erro?.type === 'popup_closed'
+            ? 'A janela do Google foi fechada antes de liberar o Drive.'
+            : 'O navegador bloqueou a janela do Google. Clique em "Enviar pro Drive" de novo.',
+        ),
+      );
     cliente.requestAccessToken({ prompt: '' });
   });
 }
@@ -117,7 +125,9 @@ function enviarParte(url, blob, inicio, total, aoProgredir) {
     const xhr = new XMLHttpRequest();
     xhr.open('PUT', url);
     xhr.setRequestHeader('Content-Range', `bytes ${inicio}-${inicio + blob.size - 1}/${total}`);
-    xhr.upload.onprogress = (e) => { if (e.lengthComputable) aoProgredir(inicio + e.loaded); };
+    xhr.upload.onprogress = (e) => {
+      if (e.lengthComputable) aoProgredir(inicio + e.loaded);
+    };
     xhr.onload = () => {
       if (xhr.status === 308) return resolve(null); // parte aceita, continua
       if (xhr.status >= 200 && xhr.status < 300) return resolve(JSON.parse(xhr.responseText));
@@ -152,9 +162,11 @@ export async function enviarProDrive(arquivo, { nome, pastaUrl, nomeCliente, aoP
   });
   if (!inicio.ok) {
     console.error('drive', inicio.status, await inicio.text());
-    throw new Error(inicio.status === 404 || inicio.status === 403
-      ? 'Sem permissão para salvar nessa pasta do Drive.'
-      : 'Não foi possível começar o envio ao Drive.');
+    throw new Error(
+      inicio.status === 404 || inicio.status === 403
+        ? 'Sem permissão para salvar nessa pasta do Drive.'
+        : 'Não foi possível começar o envio ao Drive.',
+    );
   }
   const sessao = inicio.headers.get('Location');
 

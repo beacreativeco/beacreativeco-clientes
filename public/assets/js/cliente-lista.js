@@ -18,7 +18,8 @@ iniciarPagina('cliente', async ({ perfil }) => {
 
   const grupos = {
     // O prazo que vence primeiro fica em cima.
-    em_aprovacao: data.filter((c) => c.status === 'em_aprovacao')
+    em_aprovacao: data
+      .filter((c) => c.status === 'em_aprovacao')
       .sort((a, b) => (a.prazo_aprovacao ?? '9').localeCompare(b.prazo_aprovacao ?? '9')),
     ajuste_solicitado: data.filter((c) => c.status === 'ajuste_solicitado'),
     // Aprovados: o mais recente primeiro.
@@ -44,15 +45,19 @@ iniciarPagina('cliente', async ({ perfil }) => {
     desenharGrupo('secao-aprovados', []);
     const pendentes = grupos.em_aprovacao.length + grupos.ajuste_solicitado.length;
     document.getElementById('resumo').textContent = resumo(grupos.em_aprovacao.length);
-    mostrarVazio(!pendentes, data.length
-      ? 'Nada esperando você agora. Quando a Bea enviar um conteúdo novo, ele aparece aqui.'
-      : 'Ainda não tem conteúdo por aqui. Quando a Bea enviar o primeiro para você aprovar, ele aparece nesta página.',
-    grupos.aprovado.length ? { texto: 'Ver os aprovados', href: '/cliente/?ver=aprovados' } : null);
+    mostrarVazio(
+      !pendentes,
+      data.length
+        ? 'Nada esperando você agora. Quando a Bea enviar um conteúdo novo, ele aparece aqui.'
+        : 'Ainda não tem conteúdo por aqui. Quando a Bea enviar o primeiro para você aprovar, ele aparece nesta página.',
+      grupos.aprovado.length ? { texto: 'Ver os aprovados', href: '/cliente/?ver=aprovados' } : null,
+    );
   }
 
   // Mensagens novas da Bea: número em cada conteúdo, atualizado na hora.
   await atualizarNaoLidas();
-  supabase.channel('lista-cliente')
+  supabase
+    .channel('lista-cliente')
     .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'mensagens' }, () => atualizarNaoLidas())
     .subscribe();
 });
@@ -77,16 +82,18 @@ function mostrarVazio(mostrar, texto, acao = null) {
   vazio.querySelector('p').textContent = texto;
   vazio.querySelector('.vazio-acao')?.remove();
   if (acao) {
-    const a = Object.assign(document.createElement('a'), { href: acao.href, textContent: acao.texto, className: 'botao-secundario vazio-acao' });
+    const a = Object.assign(document.createElement('a'), {
+      href: acao.href,
+      textContent: acao.texto,
+      className: 'botao-secundario vazio-acao',
+    });
     vazio.append(a);
   }
 }
 
 function textoDaSituacao(c) {
   if (c.status === 'em_aprovacao' && c.prazo_aprovacao) {
-    return new Date(c.prazo_aprovacao) < new Date()
-      ? 'Prazo encerrado'
-      : `Até ${diaSemanaHora(c.prazo_aprovacao)}`;
+    return new Date(c.prazo_aprovacao) < new Date() ? 'Prazo encerrado' : `Até ${diaSemanaHora(c.prazo_aprovacao)}`;
   }
   if (c.status === 'aprovado' && c.aprovado_em) return `✦ Aprovado em ${dataHora(c.aprovado_em).split(',')[0]}`;
   return SITUACOES_CLIENTE[c.status].texto;
@@ -97,18 +104,20 @@ function desenharGrupo(idSecao, conteudos) {
   secao.hidden = conteudos.length === 0;
   const modelo = document.getElementById('modelo-conteudo');
 
-  secao.querySelector('.agenda').replaceChildren(...conteudos.map((c) => {
-    const li = modelo.content.firstElementChild.cloneNode(true);
-    li.dataset.id = c.id;
-    const data = diaEMes(c.data_prevista);
-    li.querySelector('.agenda-link').href = `/cliente/conteudo/?id=${c.id}`;
-    li.querySelector('.agenda-dia').textContent = data ? data.dia : '–';
-    li.querySelector('.agenda-mes').textContent = data ? data.mes : 'sem data';
-    li.querySelector('.agenda-titulo').textContent = c.titulo;
-    li.querySelector('.agenda-formato').textContent = FORMATOS[c.formato];
-    const selo = li.querySelector('.situacao');
-    selo.textContent = textoDaSituacao(c);
-    selo.classList.add(SITUACOES_CLIENTE[c.status].classe);
-    return li;
-  }));
+  secao.querySelector('.agenda').replaceChildren(
+    ...conteudos.map((c) => {
+      const li = modelo.content.firstElementChild.cloneNode(true);
+      li.dataset.id = c.id;
+      const data = diaEMes(c.data_prevista);
+      li.querySelector('.agenda-link').href = `/cliente/conteudo/?id=${c.id}`;
+      li.querySelector('.agenda-dia').textContent = data ? data.dia : '–';
+      li.querySelector('.agenda-mes').textContent = data ? data.mes : 'sem data';
+      li.querySelector('.agenda-titulo').textContent = c.titulo;
+      li.querySelector('.agenda-formato').textContent = FORMATOS[c.formato];
+      const selo = li.querySelector('.situacao');
+      selo.textContent = textoDaSituacao(c);
+      selo.classList.add(SITUACOES_CLIENTE[c.status].classe);
+      return li;
+    }),
+  );
 }

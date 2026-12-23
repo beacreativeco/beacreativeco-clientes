@@ -21,7 +21,10 @@ test.beforeAll(async () => {
   t.cli = await novoLogin('e2e-cliente');
   t.cliente = await inserir('clientes', { nome: `E2E ${marca}`, slug: `e2e-${marca}`, email: t.cli.email, user_id: t.cli.id });
   t.paraAjuste = await inserir('conteudos', {
-    cliente_id: t.cliente.id, titulo: `Ajuste ${marca}`, formato: 'post', status: 'em_aprovacao',
+    cliente_id: t.cliente.id,
+    titulo: `Ajuste ${marca}`,
+    formato: 'post',
+    status: 'em_aprovacao',
     prazo_aprovacao: new Date(Date.now() + 2 * 86_400_000).toISOString(),
   });
 });
@@ -36,7 +39,12 @@ test.afterAll(async () => {
     body: JSON.stringify({ cliente_id: t.cliente.id, nome: t.cliente.nome, manter_vitrine: false }),
   });
   if (!resp.ok) {
-    console.error('Limpeza pelo sistema falhou:', resp.status, await resp.text(), '— apagando só no banco (podem sobrar arquivos no R2 de dev).');
+    console.error(
+      'Limpeza pelo sistema falhou:',
+      resp.status,
+      await resp.text(),
+      '— apagando só no banco (podem sobrar arquivos no R2 de dev).',
+    );
     await api(`/rest/v1/clientes?id=eq.${t.cliente.id}`, { metodo: 'DELETE' });
     await apagarLogin(t.cli.id);
   }

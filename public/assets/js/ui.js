@@ -37,10 +37,12 @@ export async function iniciarPagina(area, montar) {
     // Notificações já ativadas neste aparelho: confirma a inscrição no banco.
     import('./notificacoes.js').then((m) => m.sincronizar()).catch(console.error);
     // Sino no topo (ao lado da foto) e, nas telas iniciais, a faixa para ativar.
-    import('./sino.js').then((m) => {
-      m.montarSino(area);
-      if (location.pathname === '/admin/' || location.pathname === '/cliente/') m.montarFaixa(area);
-    }).catch(console.error);
+    import('./sino.js')
+      .then((m) => {
+        m.montarSino(area);
+        if (location.pathname === '/admin/' || location.pathname === '/cliente/') m.montarFaixa(area);
+      })
+      .catch(console.error);
     // Painel da Bea: contador de não lidas, avisos e notificação de mensagens novas.
     if (area === 'admin') {
       import('./avisos-admin.js').then((m) => m.iniciarAvisosAdmin()).catch(console.error);
@@ -57,7 +59,8 @@ export async function iniciarPagina(area, montar) {
 // elemento; o CSS decide onde ele fica. A aba ativa leva o indicador (que desliza na troca).
 // O contador de não lidas no "Mensagens" é pendurado por avisos-admin.js / avisos-cliente.js.
 const ICONES_NAV = {
-  clientes: '<circle cx="9" cy="8.5" r="3.2"/><path d="M3.5 19c.9-3.1 3-4.8 5.5-4.8s4.6 1.7 5.5 4.8"/><path d="M15.5 5.6a3.2 3.2 0 0 1 0 5.8"/><path d="M17.5 14.6c1.5.6 2.6 2 3 4.4"/>',
+  clientes:
+    '<circle cx="9" cy="8.5" r="3.2"/><path d="M3.5 19c.9-3.1 3-4.8 5.5-4.8s4.6 1.7 5.5 4.8"/><path d="M15.5 5.6a3.2 3.2 0 0 1 0 5.8"/><path d="M17.5 14.6c1.5.6 2.6 2 3 4.4"/>',
   calendario: '<rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/>',
   mensagens: '<path d="M20.5 11.6a8.5 8.5 0 0 1-12.3 7.6L3.5 20.5l1.3-4.4a8.5 8.5 0 1 1 15.7-4.5z"/>',
   aprovar: '<path d="M12 3l2.2 6.8L21 12l-6.8 2.2L12 21l-2.2-6.8L3 12l6.8-2.2z"/>',
@@ -67,13 +70,28 @@ const ICONES_NAV = {
 
 const NAVEGACAO = {
   admin: [
-    { texto: 'Clientes', href: '/admin/', icone: 'clientes', ativo: (p) => p === '/admin/' || p.startsWith('/admin/cliente/') || p.startsWith('/admin/conteudo/') },
+    {
+      texto: 'Clientes',
+      href: '/admin/',
+      icone: 'clientes',
+      ativo: (p) => p === '/admin/' || p.startsWith('/admin/cliente/') || p.startsWith('/admin/conteudo/'),
+    },
     { texto: 'Calendário', href: '/admin/calendario/', icone: 'calendario', ativo: (p) => p.startsWith('/admin/calendario/') },
     { texto: 'Mensagens', href: '/admin/mensagens/', icone: 'mensagens', ativo: (p) => p.startsWith('/admin/mensagens/') },
   ],
   cliente: [
-    { texto: 'Para aprovar', href: '/cliente/', icone: 'aprovar', ativo: (p, ver) => (p === '/cliente/' && ver !== 'aprovados') || p.startsWith('/cliente/conteudo/') },
-    { texto: 'Aprovados', href: '/cliente/?ver=aprovados', icone: 'aprovados', ativo: (p, ver) => p === '/cliente/' && ver === 'aprovados' },
+    {
+      texto: 'Para aprovar',
+      href: '/cliente/',
+      icone: 'aprovar',
+      ativo: (p, ver) => (p === '/cliente/' && ver !== 'aprovados') || p.startsWith('/cliente/conteudo/'),
+    },
+    {
+      texto: 'Aprovados',
+      href: '/cliente/?ver=aprovados',
+      icone: 'aprovados',
+      ativo: (p, ver) => p === '/cliente/' && ver === 'aprovados',
+    },
     { texto: 'Mensagens', href: '/cliente/mensagens/', icone: 'mensagens', ativo: (p) => p.startsWith('/cliente/mensagens/') },
     { texto: 'Perfil', href: '/cliente/perfil/', icone: 'perfil', ativo: (p) => p.startsWith('/cliente/perfil/') },
   ],
@@ -113,8 +131,7 @@ function montarNavegacao(area) {
 // Avatar com o menu (Meu perfil, Sobre o sistema, Sair) no lugar do "Sair" do topo.
 // Nome e foto vêm de `admins`; se falhar, o menu aparece com as iniciais do e-mail.
 async function montarPerfilAdmin(session) {
-  const { data, error } = await supabase.from('admins')
-    .select('nome, foto_url').eq('user_id', session.user.id).maybeSingle();
+  const { data, error } = await supabase.from('admins').select('nome, foto_url').eq('user_id', session.user.id).maybeSingle();
   if (error) console.error(error);
   const { montarMenuPerfil } = await import('./perfil-menu.js');
   montarMenuPerfil({ ...data, email: session.user.email }, { linkPerfil: '/admin/perfil/' });
@@ -123,11 +140,14 @@ async function montarPerfilAdmin(session) {
 // Cliente: o mesmo menu, com o nome e a foto de quem aprova (já vêm no perfil do login).
 async function montarPerfilCliente({ session, perfil }) {
   const { montarMenuPerfil } = await import('./perfil-menu.js');
-  montarMenuPerfil({
-    nome: perfil.cliente.contato_nome,
-    foto_url: perfil.cliente.contato_foto_url,
-    email: session.user.email,
-  }, { linkPerfil: '/cliente/perfil/' });
+  montarMenuPerfil(
+    {
+      nome: perfil.cliente.contato_nome,
+      foto_url: perfil.cliente.contato_foto_url,
+      email: session.user.email,
+    },
+    { linkPerfil: '/cliente/perfil/' },
+  );
 }
 
 const SETA = {
@@ -248,5 +268,10 @@ export function avisar(texto, tipo = 'ok', link = null) {
   toast.className = 'toast ' + tipo;
   toast.hidden = false;
   clearTimeout(timerToast);
-  timerToast = setTimeout(() => { toast.hidden = true; }, tipo === 'erro' ? 7000 : 4000);
+  timerToast = setTimeout(
+    () => {
+      toast.hidden = true;
+    },
+    tipo === 'erro' ? 7000 : 4000,
+  );
 }

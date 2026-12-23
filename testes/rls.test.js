@@ -36,7 +36,8 @@ before(async () => {
 
   t.aAjuste = await conteudo(t.cliA, 'em_aprovacao');
   t.bRascunho = await conteudo(t.cliB, 'rascunho');
-  const midia = (c) => inserir('midias', { conteudo_id: c.id, tipo: 'imagem', arquivo_url: `/api/midia/trabalho/${c.id}/${crypto.randomUUID()}.jpg` });
+  const midia = (c) =>
+    inserir('midias', { conteudo_id: c.id, tipo: 'imagem', arquivo_url: `/api/midia/trabalho/${c.id}/${crypto.randomUUID()}.jpg` });
   t.midiaARascunho = await midia(t.aRascunho);
   t.midiaA = await midia(t.aAprovacao);
   t.midiaB = await midia(t.bAprovacao);
@@ -45,7 +46,10 @@ before(async () => {
   const mensagem = async (cliente, autor, texto, minutosAtras = 0) => {
     const m = await inserir('mensagens', { cliente_id: cliente.id, autor, tipo: 'texto', texto });
     if (minutosAtras) {
-      await api(`/rest/v1/mensagens?id=eq.${m.id}`, { metodo: 'PATCH', corpo: { criado_em: new Date(Date.now() - minutosAtras * 60_000).toISOString() } });
+      await api(`/rest/v1/mensagens?id=eq.${m.id}`, {
+        metodo: 'PATCH',
+        corpo: { criado_em: new Date(Date.now() - minutosAtras * 60_000).toISOString() },
+      });
     }
     return m;
   };
@@ -56,7 +60,12 @@ before(async () => {
   t.msgA16min = await mensagem(t.cliA, 'cliente', 'de 16 minutos', 16);
   t.msgA49h = await mensagem(t.cliA, 'cliente', 'de 49 horas', 49 * 60);
 
-  t.aparelhoA = await inserir('push_aparelhos', { user_id: t.a.id, endpoint: `https://push.invalid/${crypto.randomUUID()}`, p256dh: 'x', auth: 'y' });
+  t.aparelhoA = await inserir('push_aparelhos', {
+    user_id: t.a.id,
+    endpoint: `https://push.invalid/${crypto.randomUUID()}`,
+    p256dh: 'x',
+    auth: 'y',
+  });
 });
 
 after(async () => {
@@ -97,12 +106,20 @@ test('cliente suspenso não vê nada', { skip: pular }, async () => {
   assert.deepEqual(await linhas('conteudos?select=id', t.suspenso.token), []);
   assert.deepEqual(await linhas('midias?select=id', t.suspenso.token), []);
   assert.deepEqual(await linhas('mensagens?select=id', t.suspenso.token), []);
-  const rpc = await api('/rest/v1/rpc/aprovar_conteudo', { metodo: 'POST', corpo: { p_conteudo_id: t.sAprovacao.id }, token: t.suspenso.token });
+  const rpc = await api('/rest/v1/rpc/aprovar_conteudo', {
+    metodo: 'POST',
+    corpo: { p_conteudo_id: t.sAprovacao.id },
+    token: t.suspenso.token,
+  });
   assert.notEqual(rpc.status, 200);
 });
 
 test('cliente não cria nem edita cliente ou conteúdo', { skip: pular }, async () => {
-  const novo = await api('/rest/v1/conteudos', { metodo: 'POST', corpo: { cliente_id: t.cliA.id, titulo: 'invasão', formato: 'post' }, token: t.a.token });
+  const novo = await api('/rest/v1/conteudos', {
+    metodo: 'POST',
+    corpo: { cliente_id: t.cliA.id, titulo: 'invasão', formato: 'post' },
+    token: t.a.token,
+  });
   assert.notEqual(novo.status, 201);
   await api(`/rest/v1/conteudos?id=eq.${t.aAprovacao.id}`, { metodo: 'PATCH', corpo: { status: 'aprovado' }, token: t.a.token });
   await api(`/rest/v1/clientes?id=eq.${t.cliA.id}`, { metodo: 'PATCH', corpo: { login_ativo: true, nome: 'mudei' }, token: t.a.token });
@@ -114,7 +131,8 @@ test('cliente não cria nem edita cliente ou conteúdo', { skip: pular }, async 
 });
 
 test('aprovar: só conteúdo próprio em aprovação', { skip: pular }, async () => {
-  const aprovar = (conteudo) => api('/rest/v1/rpc/aprovar_conteudo', { metodo: 'POST', corpo: { p_conteudo_id: conteudo.id }, token: t.a.token });
+  const aprovar = (conteudo) =>
+    api('/rest/v1/rpc/aprovar_conteudo', { metodo: 'POST', corpo: { p_conteudo_id: conteudo.id }, token: t.a.token });
   assert.notEqual((await aprovar(t.bAprovacao)).status, 200, 'de outro cliente');
   assert.notEqual((await aprovar(t.aRascunho)).status, 200, 'rascunho');
   const ok = await aprovar(t.aAprovar);
@@ -130,7 +148,8 @@ test('conversa: cliente só na própria, como cliente, sem ver o que é só da B
   assert.ok(!vistas.includes(t.msgSoBea.id), 'mensagem só da Bea');
   assert.deepEqual(await linhas(`mensagens?select=id&cliente_id=eq.${t.cliA.id}`, t.b.token), []);
 
-  const enviar = (corpo) => api('/rest/v1/mensagens', { metodo: 'POST', corpo: { tipo: 'texto', texto: 'x', autor: 'cliente', ...corpo }, token: t.a.token });
+  const enviar = (corpo) =>
+    api('/rest/v1/mensagens', { metodo: 'POST', corpo: { tipo: 'texto', texto: 'x', autor: 'cliente', ...corpo }, token: t.a.token });
   assert.equal((await enviar({ cliente_id: t.cliA.id })).status, 201, 'na própria conversa');
   assert.notEqual((await enviar({ cliente_id: t.cliB.id })).status, 201, 'na conversa de outro');
   assert.notEqual((await enviar({ conteudo_id: t.bAprovacao.id })).status, 201, 'com conteúdo de outro');
@@ -156,7 +175,8 @@ test('pedir ajuste: só conteúdo próprio em aprovação', { skip: pular }, asy
   assert.notEqual((await pedir(t.aRascunho)).status, 200, 'rascunho');
   assert.notEqual((await pedir(t.sAprovacao, t.suspenso.token)).status, 200, 'suspenso');
   assert.notEqual((await pedir(t.aAjuste, null)).status, 200, 'sem login');
-  for (const c of [t.bAprovacao, t.sAprovacao]) assert.equal((await linhas(`conteudos?select=status&id=eq.${c.id}`))[0].status, 'em_aprovacao');
+  for (const c of [t.bAprovacao, t.sAprovacao])
+    assert.equal((await linhas(`conteudos?select=status&id=eq.${c.id}`))[0].status, 'em_aprovacao');
   assert.equal((await linhas(`conteudos?select=status&id=eq.${t.aRascunho.id}`))[0].status, 'rascunho');
 
   const ok = await pedir(t.aAjuste);
@@ -214,11 +234,16 @@ test('mídias: só dos próprios conteúdos fora de rascunho, e só a Bea grava'
   assert.equal((await linhas(`midias?select=id&id=in.(${todas})`, t.bea.token)).length, 3);
 
   const nova = await api('/rest/v1/midias', {
-    metodo: 'POST', token: t.a.token,
+    metodo: 'POST',
+    token: t.a.token,
     corpo: { conteudo_id: t.aAprovacao.id, tipo: 'imagem', arquivo_url: `/api/midia/trabalho/${t.aAprovacao.id}/x.jpg` },
   });
   assert.notEqual(nova.status, 201);
-  await api(`/rest/v1/midias?id=eq.${t.midiaB.id}`, { metodo: 'PATCH', corpo: { arquivo_url: '/api/midia/trocada.jpg' }, token: t.a.token });
+  await api(`/rest/v1/midias?id=eq.${t.midiaB.id}`, {
+    metodo: 'PATCH',
+    corpo: { arquivo_url: '/api/midia/trocada.jpg' },
+    token: t.a.token,
+  });
   await api(`/rest/v1/midias?id=eq.${t.midiaA.id}`, { metodo: 'DELETE', token: t.a.token });
   assert.equal((await linhas(`midias?select=arquivo_url&id=eq.${t.midiaB.id}`))[0].arquivo_url, t.midiaB.arquivo_url);
   assert.equal((await linhas(`midias?select=id&id=eq.${t.midiaA.id}`)).length, 1);
@@ -231,7 +256,8 @@ test('aparelhos do push: cada um só os seus', { skip: pular }, async () => {
     await api(`/rest/v1/push_aparelhos?id=eq.${t.aparelhoA.id}`, { metodo: 'DELETE', token: quem.token });
   }
   const direto = await api('/rest/v1/push_aparelhos', {
-    metodo: 'POST', token: t.b.token,
+    metodo: 'POST',
+    token: t.b.token,
     corpo: { user_id: t.a.id, endpoint: `https://push.invalid/${crypto.randomUUID()}`, p256dh: 'x', auth: 'y' },
   });
   assert.notEqual(direto.status, 201, 'inserir direto, em nome de outro');
@@ -245,8 +271,13 @@ test('tabelas do push fechadas para quem está logado', { skip: pular }, async (
 });
 
 test('a Bea vê tudo', { skip: pular }, async () => {
-  const vistos = ids(await linhas(`conteudos?select=id&id=in.(${[t.aRascunho, t.aAprovacao, t.bAprovacao].map((c) => c.id)})`, t.bea.token));
+  const vistos = ids(
+    await linhas(`conteudos?select=id&id=in.(${[t.aRascunho, t.aAprovacao, t.bAprovacao].map((c) => c.id)})`, t.bea.token),
+  );
   assert.equal(vistos.length, 3);
-  assert.equal((await linhas(`conteudos_internos?select=observacao_interna&conteudo_id=eq.${t.aAprovacao.id}`, t.bea.token))[0]?.observacao_interna, 'segredo');
+  assert.equal(
+    (await linhas(`conteudos_internos?select=observacao_interna&conteudo_id=eq.${t.aAprovacao.id}`, t.bea.token))[0]?.observacao_interna,
+    'segredo',
+  );
   assert.ok(ids(await linhas('mensagens?select=id', t.bea.token)).includes(t.msgSoBea.id));
 });

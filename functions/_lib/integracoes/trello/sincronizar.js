@@ -17,8 +17,13 @@ export async function sincronizarQuadro(env, cliente) {
   const agora = new Date().toISOString();
   const quadro = await trello(env, `/boards/${cliente.trello_board_id}`, {
     params: {
-      fields: 'name', lists: 'open', list_fields: 'name',
-      cards: 'open', card_fields: 'name,idList,idLabels,shortUrl', labels: 'all', label_fields: 'name',
+      fields: 'name',
+      lists: 'open',
+      list_fields: 'name',
+      cards: 'open',
+      card_fields: 'name,idList,idLabels,shortUrl',
+      labels: 'all',
+      label_fields: 'name',
     },
   });
 
@@ -35,12 +40,20 @@ export async function sincronizarQuadro(env, cliente) {
       ignorados.push({ nome: c.name.trim(), url: c.shortUrl });
       continue;
     }
-    cartoes.push({ id: c.id, url: c.shortUrl, lista, ...lido,
-      etapas: etapasDoCartao(c.idLabels.map((id) => etiquetas.get(id)).filter(Boolean)) });
+    cartoes.push({
+      id: c.id,
+      url: c.shortUrl,
+      lista,
+      ...lido,
+      etapas: etapasDoCartao(c.idLabels.map((id) => etiquetas.get(id)).filter(Boolean)),
+    });
   }
 
-  const existentes = (await rest(env,
-    `conteudos?select=id,trello_card_id,titulo,formato,data_prevista,status,legenda&cliente_id=eq.${cliente.id}&trello_card_id=not.is.null`)) ?? [];
+  const existentes =
+    (await rest(
+      env,
+      `conteudos?select=id,trello_card_id,titulo,formato,data_prevista,status,legenda&cliente_id=eq.${cliente.id}&trello_card_id=not.is.null`,
+    )) ?? [];
   const porCartao = new Map(existentes.map((c) => [c.trello_card_id, c]));
 
   // Novos: entram em rascunho, todos de uma vez.
@@ -49,8 +62,12 @@ export async function sincronizarQuadro(env, cliente) {
     const criados = await rest(env, 'conteudos?select=id,trello_card_id,titulo,formato,data_prevista,status', {
       metodo: 'POST',
       corpo: novos.map((c) => ({
-        cliente_id: cliente.id, titulo: c.titulo, formato: c.formato, data_prevista: c.data,
-        status: 'rascunho', trello_card_id: c.id,
+        cliente_id: cliente.id,
+        titulo: c.titulo,
+        formato: c.formato,
+        data_prevista: c.data,
+        status: 'rascunho',
+        trello_card_id: c.id,
       })),
     });
     for (const c of criados) porCartao.set(c.trello_card_id, c);
@@ -72,7 +89,10 @@ export async function sincronizarQuadro(env, cliente) {
   }
   if (mudados.length) {
     await rest(env, 'conteudos?on_conflict=id', {
-      metodo: 'POST', corpo: mudados, retornar: false, prefer: 'resolution=merge-duplicates',
+      metodo: 'POST',
+      corpo: mudados,
+      retornar: false,
+      prefer: 'resolution=merge-duplicates',
     });
   }
 
@@ -87,9 +107,9 @@ export async function sincronizarQuadro(env, cliente) {
     const ids = rascunhos.map((c) => c.id).join(',');
     const [midias, notas] = rascunhos.length
       ? await Promise.all([
-        rest(env, `midias?select=conteudo_id&conteudo_id=in.(${ids})`),
-        rest(env, `conteudos_internos?select=conteudo_id&observacao_interna=not.is.null&observacao_interna=neq.&conteudo_id=in.(${ids})`),
-      ])
+          rest(env, `midias?select=conteudo_id&conteudo_id=in.(${ids})`),
+          rest(env, `conteudos_internos?select=conteudo_id&observacao_interna=not.is.null&observacao_interna=neq.&conteudo_id=in.(${ids})`),
+        ])
       : [[], []];
     const naoVazios = new Set([...(midias ?? []), ...(notas ?? [])].map((m) => m.conteudo_id));
     removidos = rascunhos.filter((c) => !naoVazios.has(c.id));
@@ -110,18 +130,27 @@ export async function sincronizarQuadro(env, cliente) {
       trello_sincronizado_em: agora,
     })),
     ...mantidos.map((c) => ({
-      conteudo_id: c.id, trello_url: null, trello_lista: null, trello_etiquetas: [],
-      trello_aviso: AVISO_SAIU, trello_sincronizado_em: agora,
+      conteudo_id: c.id,
+      trello_url: null,
+      trello_lista: null,
+      trello_etiquetas: [],
+      trello_aviso: AVISO_SAIU,
+      trello_sincronizado_em: agora,
     })),
   ];
   if (internos.length) {
     await rest(env, 'conteudos_internos?on_conflict=conteudo_id', {
-      metodo: 'POST', corpo: internos, retornar: false, prefer: 'resolution=merge-duplicates',
+      metodo: 'POST',
+      corpo: internos,
+      retornar: false,
+      prefer: 'resolution=merge-duplicates',
     });
   }
 
   await rest(env, `clientes?id=eq.${cliente.id}`, {
-    metodo: 'PATCH', corpo: { trello_sincronizado_em: agora }, retornar: false,
+    metodo: 'PATCH',
+    corpo: { trello_sincronizado_em: agora },
+    retornar: false,
   });
 
   return {

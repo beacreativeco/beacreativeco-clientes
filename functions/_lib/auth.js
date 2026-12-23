@@ -44,7 +44,6 @@ export async function exigirAdmin(request, env) {
   return { usuario };
 }
 
-
 /**
  * Quem pode escrever na conversa de um conteúdo: a admin, ou o cliente dono dele
  * (login ativo) quando o conteúdo não está em rascunho. As mesmas regras do RLS.
@@ -60,8 +59,7 @@ export async function exigirAcessoConversa(request, env, conteudoId) {
   const admins = await rest(env, `admins?select=user_id&user_id=eq.${usuario.id}`);
   if (admins?.length) return { autor: 'bea' };
 
-  const [cliente] = (await rest(env,
-    `clientes?select=id&user_id=eq.${usuario.id}&login_ativo=is.true&id=eq.${conteudo.cliente_id}`)) ?? [];
+  const [cliente] = (await rest(env, `clientes?select=id&user_id=eq.${usuario.id}&login_ativo=is.true&id=eq.${conteudo.cliente_id}`)) ?? [];
   if (!cliente || conteudo.status === 'rascunho') {
     return { resposta: responder(403, 'Você não tem acesso a esta conversa.') };
   }
@@ -82,8 +80,7 @@ export async function exigirAcessoConversaDoCliente(request, env, clienteId) {
     return existe ? { autor: 'bea' } : { resposta: responder(404, 'Cliente não encontrado.') };
   }
 
-  const [cliente] = (await rest(env,
-    `clientes?select=id&user_id=eq.${usuario.id}&login_ativo=is.true&id=eq.${clienteId}`)) ?? [];
+  const [cliente] = (await rest(env, `clientes?select=id&user_id=eq.${usuario.id}&login_ativo=is.true&id=eq.${clienteId}`)) ?? [];
   if (!cliente) return { resposta: responder(403, 'Você não tem acesso a esta conversa.') };
   return { autor: 'cliente' };
 }

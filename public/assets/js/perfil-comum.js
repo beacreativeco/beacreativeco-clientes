@@ -49,7 +49,9 @@ async function recortarQuadrado(arquivo) {
 }
 
 async function chamarFoto(metodo, corpo) {
-  const { data: { session } } = await supabase.auth.getSession();
+  const {
+    data: { session },
+  } = await supabase.auth.getSession();
   const resp = await fetch('/api/perfil/foto', {
     method: metodo,
     headers: { Authorization: `Bearer ${session?.access_token ?? ''}`, ...(corpo && { 'Content-Type': corpo.type }) },
@@ -130,13 +132,17 @@ export function ligarSenha(form, esqueci, email) {
     if (nova === atual) return avisar('A nova senha é igual à atual.', 'erro');
     await ocupado(form, async () => {
       const conferir = await supabase.auth.signInWithPassword({ email: email(), password: atual });
-      if (conferir.error) return avisar('A senha atual não confere. Se não lembra ou nunca criou uma, use "Esqueci a senha atual".', 'erro');
+      if (conferir.error)
+        return avisar('A senha atual não confere. Se não lembra ou nunca criou uma, use "Esqueci a senha atual".', 'erro');
       const { error } = await supabase.auth.updateUser({ password: nova });
       if (error) {
         console.error(error);
-        const msg = error.code === 'weak_password' ? 'Senha fraca. Tente uma mais longa ou com mais variedade.'
-          : error.code === 'same_password' ? 'A nova senha é igual à atual.'
-            : 'Não foi possível trocar a senha agora. Tente de novo em instantes.';
+        const msg =
+          error.code === 'weak_password'
+            ? 'Senha fraca. Tente uma mais longa ou com mais variedade.'
+            : error.code === 'same_password'
+              ? 'A nova senha é igual à atual.'
+              : 'Não foi possível trocar a senha agora. Tente de novo em instantes.';
         return avisar(msg, 'erro');
       }
       form.reset();

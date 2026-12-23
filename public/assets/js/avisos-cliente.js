@@ -14,7 +14,8 @@ export async function iniciarAvisosCliente() {
 
   await recontar();
   window.addEventListener('conversa-lida', () => recontar());
-  supabase.channel('avisos-cliente')
+  supabase
+    .channel('avisos-cliente')
     .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'mensagens' }, () => recontar())
     .subscribe();
 }

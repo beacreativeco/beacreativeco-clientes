@@ -11,7 +11,11 @@
 
   function ler() {
     var v = memoria;
-    try { v = localStorage.getItem(CHAVE) || memoria; } catch { /* usa a memória */ }
+    try {
+      v = localStorage.getItem(CHAVE) || memoria;
+    } catch {
+      /* usa a memória */
+    }
     return v === 'claro' || v === 'escuro' ? v : 'aparelho';
   }
 
@@ -26,9 +30,13 @@
 
   aplicar();
   // "Do aparelho": acompanha quando o celular troca sozinho (ex.: modo escuro à noite).
-  midia.addEventListener('change', function () { if (ler() === 'aparelho') aplicar(); });
+  midia.addEventListener('change', function () {
+    if (ler() === 'aparelho') aplicar();
+  });
   // Outra aba mudou a escolha: esta acompanha.
-  window.addEventListener('storage', function (e) { if (e.key === CHAVE) aplicar(); });
+  window.addEventListener('storage', function (e) {
+    if (e.key === CHAVE) aplicar();
+  });
   // A <meta> só existe depois do parse do <head>: acerta a cor de novo quando a página carrega.
   document.addEventListener('DOMContentLoaded', aplicar);
 
@@ -37,7 +45,9 @@
   function calarTransicao(e) {
     var t = e.viewTransition;
     if (!t) return;
-    [t.ready, t.finished, t.updateCallbackDone].forEach(function (p) { if (p) p.catch(function () {}); });
+    [t.ready, t.finished, t.updateCallbackDone].forEach(function (p) {
+      if (p) p.catch(function () {});
+    });
   }
   window.addEventListener('pageswap', calarTransicao);
   window.addEventListener('pagereveal', calarTransicao);
@@ -49,7 +59,9 @@
       try {
         if (valor === 'aparelho') localStorage.removeItem(CHAVE);
         else localStorage.setItem(CHAVE, valor);
-      } catch { /* sem armazenamento: vale só nesta página */ }
+      } catch {
+        /* sem armazenamento: vale só nesta página */
+      }
       return aplicar();
     },
   };

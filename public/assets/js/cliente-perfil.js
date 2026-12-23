@@ -21,8 +21,13 @@ iniciarPagina('cliente', async ({ session, perfil: acesso }) => {
     email: session.user.email,
   };
   desenharFoto = ligarFoto({
-    avatar: $('avatar'), input: $('foto'), remover: $('remover-foto'),
-    perfil: () => perfil, aoMudar: (campos) => { perfil = { ...perfil, ...campos }; },
+    avatar: $('avatar'),
+    input: $('foto'),
+    remover: $('remover-foto'),
+    perfil: () => perfil,
+    aoMudar: (campos) => {
+      perfil = { ...perfil, ...campos };
+    },
   });
   ligarSenha($('form-senha'), $('esqueci-senha'), () => perfil.email);
   $('nome').value = perfil.nome ?? '';

@@ -41,7 +41,9 @@ async function hkdf(salt, ikm, info, tamanho) {
 // Chave P-256 a partir do "d" (privada) e do ponto público sem compressão (0x04 || x || y).
 function jwkP256(d, publica) {
   return {
-    kty: 'EC', crv: 'P-256', ext: true,
+    kty: 'EC',
+    crv: 'P-256',
+    ext: true,
     x: paraBase64url(publica.slice(1, 33)),
     y: paraBase64url(publica.slice(33, 65)),
     ...(d && { d }),
@@ -62,8 +64,9 @@ export async function cifrar(conteudo, { p256dh, auth }, { servidor, salt } = {}
   if (servidor) {
     asPublica = deBase64url(servidor.publica);
     parServidor = {
-      privateKey: await crypto.subtle.importKey('jwk', jwkP256(servidor.privada, asPublica),
-        { name: 'ECDH', namedCurve: 'P-256' }, false, ['deriveBits']),
+      privateKey: await crypto.subtle.importKey('jwk', jwkP256(servidor.privada, asPublica), { name: 'ECDH', namedCurve: 'P-256' }, false, [
+        'deriveBits',
+      ]),
     };
   } else {
     parServidor = await crypto.subtle.generateKey({ name: 'ECDH', namedCurve: 'P-256' }, true, ['deriveBits']);
@@ -90,8 +93,13 @@ export async function cifrar(conteudo, { p256dh, auth }, { servidor, salt } = {}
 // Assinatura VAPID: JWT ES256 com o endereço do serviço de push (aud), validade e contato.
 async function vapid(env, endpoint) {
   const publica = deBase64url(VAPID_PUBLIC_KEY);
-  const chave = await crypto.subtle.importKey('jwk', jwkP256(env.VAPID_PRIVATE_KEY, publica),
-    { name: 'ECDSA', namedCurve: 'P-256' }, false, ['sign']);
+  const chave = await crypto.subtle.importKey(
+    'jwk',
+    jwkP256(env.VAPID_PRIVATE_KEY, publica),
+    { name: 'ECDSA', namedCurve: 'P-256' },
+    false,
+    ['sign'],
+  );
   const corpo = (o) => paraBase64url(texto.encode(JSON.stringify(o)));
   const semAssinatura = `${corpo({ typ: 'JWT', alg: 'ES256' })}.${corpo({
     aud: new URL(endpoint).origin,
@@ -138,20 +146,24 @@ export async function avisarUsuario(env, userId, aviso) {
   }
   const aparelhos = (await rest(env, `push_aparelhos?select=id,endpoint,p256dh,auth&user_id=eq.${userId}`)) ?? [];
   let entregues = 0;
-  await Promise.all(aparelhos.map(async (a) => {
-    try {
-      const status = await enviarPush(env, a, aviso);
-      if (status === 404 || status === 410) {
-        await rest(env, `push_aparelhos?id=eq.${a.id}`, { metodo: 'DELETE', retornar: false });
-      } else if (status >= 200 && status < 300) {
-        entregues++;
-        await rest(env, `push_aparelhos?id=eq.${a.id}`, {
-          metodo: 'PATCH', retornar: false, corpo: { usado_em: new Date().toISOString() },
-        });
+  await Promise.all(
+    aparelhos.map(async (a) => {
+      try {
+        const status = await enviarPush(env, a, aviso);
+        if (status === 404 || status === 410) {
+          await rest(env, `push_aparelhos?id=eq.${a.id}`, { metodo: 'DELETE', retornar: false });
+        } else if (status >= 200 && status < 300) {
+          entregues++;
+          await rest(env, `push_aparelhos?id=eq.${a.id}`, {
+            metodo: 'PATCH',
+            retornar: false,
+            corpo: { usado_em: new Date().toISOString() },
+          });
+        }
+      } catch (err) {
+        console.error('push', a.id, err);
       }
-    } catch (err) {
-      console.error('push', a.id, err);
-    }
-  }));
+    }),
+  );
   return entregues;
 }

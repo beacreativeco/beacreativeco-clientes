@@ -69,9 +69,7 @@ export async function otimizarVideo(arquivo, { aoProgredir = () => {}, sinal } =
   if (!navegadorComprimeVideo()) {
     throw new Error('Este navegador não consegue comprimir vídeos. Use o Chrome ou o Edge atualizados.');
   }
-  const {
-    Input, Output, Conversion, BlobSource, BufferTarget, Mp4OutputFormat, ALL_FORMATS, Quality,
-  } = await carregarMediabunny();
+  const { Input, Output, Conversion, BlobSource, BufferTarget, Mp4OutputFormat, ALL_FORMATS, Quality } = await carregarMediabunny();
   if (sinal?.aborted) throw cancelado();
 
   const input = new Input({ source: new BlobSource(arquivo), formats: ALL_FORMATS });
@@ -87,8 +85,8 @@ export async function otimizarVideo(arquivo, { aoProgredir = () => {}, sinal } =
       video: async (trilha) => {
         const largura = await trilha.getDisplayWidth();
         const altura = await trilha.getDisplayHeight();
-        const tamanho = Math.min(largura, altura) <= VIDEO.ladoMenor ? {}
-          : largura <= altura ? { width: VIDEO.ladoMenor } : { height: VIDEO.ladoMenor };
+        const tamanho =
+          Math.min(largura, altura) <= VIDEO.ladoMenor ? {} : largura <= altura ? { width: VIDEO.ladoMenor } : { height: VIDEO.ladoMenor };
         return {
           ...tamanho,
           codec: 'avc',

@@ -32,12 +32,18 @@ export const expirou = (quando) => Boolean(quando) && new Date(quando) <= new Da
  * aviso. Falha de outro tipo (vídeo que o navegador não toca) fica com quem chamou.
  */
 export function avisarSeSumiu(midia, src, trocarPor) {
-  midia.addEventListener('error', async () => {
-    try {
-      const resp = await fetch(src, { method: 'HEAD', cache: 'no-store' }); // o arquivo fica em cache por 1 ano
-      if (resp.status === 404) midia.replaceWith(trocarPor());
-    } catch { /* sem internet: deixa como está */ }
-  }, { once: true });
+  midia.addEventListener(
+    'error',
+    async () => {
+      try {
+        const resp = await fetch(src, { method: 'HEAD', cache: 'no-store' }); // o arquivo fica em cache por 1 ano
+        if (resp.status === 404) midia.replaceWith(trocarPor());
+      } catch {
+        /* sem internet: deixa como está */
+      }
+    },
+    { once: true },
+  );
 }
 
 // "2026-10-14" vira Date local (sem o fuso empurrar para o dia anterior).
@@ -60,7 +66,10 @@ export function diaEMes(iso) {
 export function dataHora(isoTimestamp) {
   if (!isoTimestamp) return '';
   return new Date(isoTimestamp).toLocaleString('pt-BR', {
-    day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit',
+    day: '2-digit',
+    month: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
   });
 }
 
@@ -101,8 +110,8 @@ export const TIPOS_ARQUIVO = {
   'video/quicktime': 'video',
 };
 
-export const LIMITE_MB = { imagem: 30, video: 2048 };          // arquivo escolhido
-export const LIMITE_OTIMIZADO_MB = { imagem: 8, video: 300 };  // depois de comprimido
+export const LIMITE_MB = { imagem: 30, video: 2048 }; // arquivo escolhido
+export const LIMITE_OTIMIZADO_MB = { imagem: 8, video: 300 }; // depois de comprimido
 
 // O que cada formato aceita e quantos arquivos precisa para ir ao cliente.
 export const REGRAS_FORMATO = {
@@ -114,11 +123,21 @@ export const REGRAS_FORMATO = {
 
 export function aceiteDoInput(formato) {
   const aceita = REGRAS_FORMATO[formato].aceita;
-  return Object.entries(TIPOS_ARQUIVO).filter(([, tipo]) => aceita.includes(tipo)).map(([mime]) => mime).join(',');
+  return Object.entries(TIPOS_ARQUIVO)
+    .filter(([, tipo]) => aceita.includes(tipo))
+    .map(([mime]) => mime)
+    .join(',');
 }
 
 // Alguns navegadores (Windows, .mov) deixam file.type vazio: cai para a extensão.
-const POR_EXTENSAO = { jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp', mp4: 'video/mp4', mov: 'video/quicktime' };
+const POR_EXTENSAO = {
+  jpg: 'image/jpeg',
+  jpeg: 'image/jpeg',
+  png: 'image/png',
+  webp: 'image/webp',
+  mp4: 'video/mp4',
+  mov: 'video/quicktime',
+};
 export function tipoMime(arquivo) {
   if (TIPOS_ARQUIVO[arquivo.type]) return arquivo.type;
   return POR_EXTENSAO[arquivo.name.split('.').pop().toLowerCase()] ?? arquivo.type;
@@ -159,6 +178,7 @@ export function problemaDasMidias(formato, midias) {
 export function tamanhoLegivel(mb) {
   if (mb == null) return '';
   if (mb < 1) return `${Math.max(1, Math.round(mb * 1024))} KB`;
-  return mb >= 1024 ? `${(mb / 1024).toLocaleString('pt-BR', { maximumFractionDigits: 1 })} GB`
+  return mb >= 1024
+    ? `${(mb / 1024).toLocaleString('pt-BR', { maximumFractionDigits: 1 })} GB`
     : `${mb.toLocaleString('pt-BR', { maximumFractionDigits: mb < 10 ? 1 : 0 })} MB`;
 }

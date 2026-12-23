@@ -48,7 +48,15 @@ const ICONE_VIDEO = '<path d="M9 7.5v9l7.5-4.5z" fill="currentColor"/>';
  *   aoChegar?: (m: object) => void,      // mensagem nova da outra pessoa
  * }} opcoes
  */
-export function montarTelaDoConteudo({ pagina, abaInicial, paginaUnica = false, rodape = null, voltar, conversa: opcoesConversa, aoChegar }) {
+export function montarTelaDoConteudo({
+  pagina,
+  abaInicial,
+  paginaUnica = false,
+  rodape = null,
+  voltar,
+  conversa: opcoesConversa,
+  aoChegar,
+}) {
   const parteConversa = pagina.querySelector('.tc-parte-conversa');
   const partePrevia = pagina.querySelector('.tc-parte-previa');
   const abas = [...pagina.querySelectorAll('.tc-aba')];
@@ -104,7 +112,9 @@ export function montarTelaDoConteudo({ pagina, abaInicial, paginaUnica = false, 
       history.pushState({ tcPrevia: true }, '');
       fecharPrevia.focus({ preventScroll: true });
       // Vídeo tocando, como no app (o toque na miniatura libera o som).
-      videosDaPrevia()[0]?.play().catch(() => {});
+      videosDaPrevia()[0]
+        ?.play()
+        .catch(() => {});
     });
     fecharPrevia.addEventListener('click', () => history.back());
     window.addEventListener('popstate', fecharAmpliada);
@@ -140,10 +150,14 @@ export function montarTelaDoConteudo({ pagina, abaInicial, paginaUnica = false, 
     }
     mini.replaceChildren(
       quadro,
-      el('span', 'tc-mini-info',
+      el(
+        'span',
+        'tc-mini-info',
         el('span', 'tc-mini-titulo', titulo),
-        situacao ? el('span', `situacao ${situacao.classe}`, situacao.texto) : null),
-      el('span', 'tc-mini-ver', icone(ICONE_AMPLIAR), el('span', null, 'Ver prévia')));
+        situacao ? el('span', `situacao ${situacao.classe}`, situacao.texto) : null,
+      ),
+      el('span', 'tc-mini-ver', icone(ICONE_AMPLIAR), el('span', null, 'Ver prévia')),
+    );
   }
 
   // ------------------------------------------------------------ abas (Bea)
@@ -152,7 +166,7 @@ export function montarTelaDoConteudo({ pagina, abaInicial, paginaUnica = false, 
   // Página única no celular: a conversa conta como vista quando o fim dela (a caixa de
   // escrever) aparece na tela. Medido pelo IntersectionObserver mais abaixo.
   let fimAVista = false;
-  const conversaAVista = () => (paginaUnica ? (COMPUTADOR.matches || fimAVista) : naConversa());
+  const conversaAVista = () => (paginaUnica ? COMPUTADOR.matches || fimAVista : naConversa());
 
   function mostrarAba(aba) {
     if (aba !== 'conversa') aba = abaInicial;
@@ -288,8 +302,8 @@ export function montarTelaDoConteudo({ pagina, abaInicial, paginaUnica = false, 
   if (paginaUnica) {
     pagina.dataset.aba = abaInicial;
   } else {
-    const inicial = new URLSearchParams(location.search).get('aba') === 'conversa' || location.hash === '#conversa'
-      ? 'conversa' : abaInicial;
+    const inicial =
+      new URLSearchParams(location.search).get('aba') === 'conversa' || location.hash === '#conversa' ? 'conversa' : abaInicial;
     pagina.dataset.aba = '';
     mostrarAba(inicial);
   }

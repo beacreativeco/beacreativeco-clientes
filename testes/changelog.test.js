@@ -34,7 +34,9 @@ test('seções combinadas, cada uma com itens, sem formatação markdown', () =>
 });
 
 test('lerChangelog: formato da janela "Sobre"', () => {
-  const lido = lerChangelog('Intro\n\n## [2.0.0] — 01/02/2027\r\n\n### Novidades\n\n- Uma coisa\n- Outra\n\n## [1.0.0] - 01/01/2027\n### Correções\n- Antiga\n');
+  const lido = lerChangelog(
+    'Intro\n\n## [2.0.0] — 01/02/2027\r\n\n### Novidades\n\n- Uma coisa\n- Outra\n\n## [1.0.0] - 01/01/2027\n### Correções\n- Antiga\n',
+  );
   assert.deepEqual(lido, [
     { versao: '2.0.0', data: '01/02/2027', secoes: [{ titulo: 'Novidades', itens: ['Uma coisa', 'Outra'] }] },
     { versao: '1.0.0', data: '01/01/2027', secoes: [{ titulo: 'Correções', itens: ['Antiga'] }] },

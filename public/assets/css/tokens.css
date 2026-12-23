@@ -9,38 +9,38 @@
 
 :root {
   /* ---------- Paleta (referência; usar os tokens semânticos abaixo) ---------- */
-  --espresso-950: #120E0C;
-  --espresso-900: #1C1512;
-  --espresso-850: #271E19;
-  --espresso-800: #2F251F;
-  --espresso-750: #3A2E26;
-  --espresso-700: #4D3B31; /* a cor da marca */
-  --espresso-500: #6B574B;
-  --espresso-400: #957E6F;
-  --espresso-300: #C4B3A5;
-  --espresso-200: #D9CCC2;
-  --espresso-100: #EFE8E2;
-  --espresso-50: #F6F2EE;
-  --creme-marca: #FFF5E9;    /* a cor da marca, agora de apoio */
+  --espresso-950: #120e0c;
+  --espresso-900: #1c1512;
+  --espresso-850: #271e19;
+  --espresso-800: #2f251f;
+  --espresso-750: #3a2e26;
+  --espresso-700: #4d3b31; /* a cor da marca */
+  --espresso-500: #6b574b;
+  --espresso-400: #957e6f;
+  --espresso-300: #c4b3a5;
+  --espresso-200: #d9ccc2;
+  --espresso-100: #efe8e2;
+  --espresso-50: #f6f2ee;
+  --creme-marca: #fff5e9; /* a cor da marca, agora de apoio */
 
-  --periwinkle-900: #2B2F57;
-  --periwinkle-800: #3D447F;
-  --periwinkle-700: #4F579A;
-  --periwinkle-600: #5961B0; /* ação no claro: 5,6:1 com branco */
-  --periwinkle-500: #7B85CE; /* a cor da marca (decorativa: 3,45:1 com branco) */
-  --periwinkle-400: #9BA2DE; /* ação no escuro */
-  --periwinkle-300: #AEB4E3;
-  --periwinkle-200: #DADDF3;
-  --periwinkle-100: #E8EAF7;
+  --periwinkle-900: #2b2f57;
+  --periwinkle-800: #3d447f;
+  --periwinkle-700: #4f579a;
+  --periwinkle-600: #5961b0; /* ação no claro: 5,6:1 com branco */
+  --periwinkle-500: #7b85ce; /* a cor da marca (decorativa: 3,45:1 com branco) */
+  --periwinkle-400: #9ba2de; /* ação no escuro */
+  --periwinkle-300: #aeb4e3;
+  --periwinkle-200: #daddf3;
+  --periwinkle-100: #e8eaf7;
 
   /* ---------- Tipografia ---------- */
-  --fonte-titulo: "the-seasons", Georgia, "Times New Roman", serif;
-  --fonte-texto: "Poppins", system-ui, -apple-system, sans-serif;
+  --fonte-titulo: 'the-seasons', Georgia, 'Times New Roman', serif;
+  --fonte-texto: 'Poppins', system-ui, -apple-system, sans-serif;
 
   /* Escala ~1,25 a partir de 16px; títulos em The Seasons, o resto em Poppins. */
   --fs-display: clamp(2.5rem, 6vw, 3.5rem); /* título de página */
   --fs-titulo: clamp(1.75rem, 4vw, 2.25rem);
-  --fs-subtitulo: 1.5rem;                   /* títulos de seção, nomes na lista */
+  --fs-subtitulo: 1.5rem; /* títulos de seção, nomes na lista */
   --fs-grande: 1.125rem;
   --fs-base: 1rem;
   --fs-pequeno: 0.875rem;
@@ -66,9 +66,9 @@
   --largura-texto: 68ch;
 
   /* ---------- Raios: menores por dentro, maiores por fora ---------- */
-  --raio-p: 6px;   /* chips, etiquetas */
-  --raio-m: 10px;  /* botões, campos */
-  --raio-g: 16px;  /* cartões, painéis */
+  --raio-p: 6px; /* chips, etiquetas */
+  --raio-m: 10px; /* botões, campos */
+  --raio-g: 16px; /* cartões, painéis */
   --raio-xg: 24px; /* janelas, folhas do celular */
   --raio-pilula: 999px;
 
@@ -89,29 +89,29 @@
 
 /* ================================================================ claro */
 :root,
-:root[data-tema="claro"] {
+:root[data-tema='claro'] {
   color-scheme: light;
 
   --cor-fundo: var(--espresso-50);
-  --cor-superficie: #FFFFFF;
-  --cor-superficie-2: #FBF8F5;     /* campos, áreas de apoio dentro de cartões */
-  --cor-superficie-hover: #F3EDE8;
-  --cor-texto: #2E231D;            /* 14:1 no fundo */
+  --cor-superficie: #ffffff;
+  --cor-superficie-2: #fbf8f5; /* campos, áreas de apoio dentro de cartões */
+  --cor-superficie-hover: #f3ede8;
+  --cor-texto: #2e231d; /* 14:1 no fundo */
   --cor-titulo: var(--espresso-700);
   --cor-texto-2: var(--espresso-500); /* 5,9:1 no fundo */
-  --cor-borda: #E5DBD3;
+  --cor-borda: #e5dbd3;
   --cor-borda-forte: #968375; /* 3:1 nas superfícies (bordas de campos) */
 
   /* Moldura do app (topo e barra do celular): espresso nos dois modos. */
-  --cor-moldura: #2B201B;
-  --cor-moldura-texto: #F6EFE7;
+  --cor-moldura: #2b201b;
+  --cor-moldura-texto: #f6efe7;
   --cor-moldura-texto-2: var(--espresso-200);
   --cor-moldura-borda: transparent;
   --cor-indicador: var(--periwinkle-300);
 
   --cor-acao: var(--periwinkle-600);
   --cor-acao-hover: var(--periwinkle-700);
-  --cor-acao-texto: #FFFFFF;
+  --cor-acao-texto: #ffffff;
   --cor-link: var(--periwinkle-700);
   --cor-foco: var(--periwinkle-600);
 
@@ -119,17 +119,17 @@
   --cor-destaque-fundo: var(--periwinkle-100);
   --cor-destaque-texto: var(--periwinkle-800);
   --cor-neutro-fundo: var(--espresso-100);
-  --cor-neutro-texto: #5E4B40;
-  --cor-aviso-fundo: #FDF0E1;
-  --cor-aviso-texto: #7A4A12;
-  --cor-erro: #9A3B3B;
-  --cor-erro-fundo: #F6E3E1;
-  --cor-erro-texto: #8A3434;
+  --cor-neutro-texto: #5e4b40;
+  --cor-aviso-fundo: #fdf0e1;
+  --cor-aviso-texto: #7a4a12;
+  --cor-erro: #9a3b3b;
+  --cor-erro-fundo: #f6e3e1;
+  --cor-erro-texto: #8a3434;
 
-  --cor-balao-meu: #D9DCF3;        /* minhas mensagens na conversa */
+  --cor-balao-meu: #d9dcf3; /* minhas mensagens na conversa */
 
-  --cor-esqueleto: #ECE4DD;
-  --cor-esqueleto-brilho: #F6F1EC;
+  --cor-esqueleto: #ece4dd;
+  --cor-esqueleto-brilho: #f6f1ec;
   --cor-veu: rgba(28, 21, 18, 0.45); /* fundo atrás das janelas */
 
   /* Sombras com o tom do marrom, luz vindo de cima */
@@ -142,45 +142,45 @@
 }
 
 /* ================================================================ escuro */
-:root[data-tema="escuro"] {
+:root[data-tema='escuro'] {
   color-scheme: dark;
 
   --cor-fundo: var(--espresso-900);
   --cor-superficie: var(--espresso-850);
   --cor-superficie-2: var(--espresso-800);
   --cor-superficie-hover: var(--espresso-750);
-  --cor-texto: #F4ECE3;            /* 15:1 no fundo */
-  --cor-titulo: #F4ECE3;
+  --cor-texto: #f4ece3; /* 15:1 no fundo */
+  --cor-titulo: #f4ece3;
   --cor-texto-2: var(--espresso-300); /* 8:1 na superfície */
-  --cor-borda: #3A2E26;
-  --cor-borda-forte: #85725F; /* 3:1 nas superfícies */
+  --cor-borda: #3a2e26;
+  --cor-borda-forte: #85725f; /* 3:1 nas superfícies */
 
   --cor-moldura: var(--espresso-950);
-  --cor-moldura-texto: #F4ECE3;
+  --cor-moldura-texto: #f4ece3;
   --cor-moldura-texto-2: var(--espresso-300);
-  --cor-moldura-borda: #2E241E;
+  --cor-moldura-borda: #2e241e;
   --cor-indicador: var(--periwinkle-300);
 
   --cor-acao: var(--periwinkle-400);
   --cor-acao-hover: var(--periwinkle-300);
   --cor-acao-texto: var(--espresso-900); /* 7,4:1 */
-  --cor-link: var(--periwinkle-300);     /* 8:1 */
+  --cor-link: var(--periwinkle-300); /* 8:1 */
   --cor-foco: var(--periwinkle-300);
 
-  --cor-destaque-fundo: #353A63;
+  --cor-destaque-fundo: #353a63;
   --cor-destaque-texto: var(--periwinkle-200);
-  --cor-neutro-fundo: #3D3029;
-  --cor-neutro-texto: #E0D2C6;
-  --cor-aviso-fundo: #4A3518;
-  --cor-aviso-texto: #F5D3A6;
-  --cor-erro: #F2B8B0;
-  --cor-erro-fundo: #4A2622;
-  --cor-erro-texto: #F2B8B0;
+  --cor-neutro-fundo: #3d3029;
+  --cor-neutro-texto: #e0d2c6;
+  --cor-aviso-fundo: #4a3518;
+  --cor-aviso-texto: #f5d3a6;
+  --cor-erro: #f2b8b0;
+  --cor-erro-fundo: #4a2622;
+  --cor-erro-texto: #f2b8b0;
 
-  --cor-balao-meu: #3D4373;
+  --cor-balao-meu: #3d4373;
 
-  --cor-esqueleto: #2F251F;
-  --cor-esqueleto-brilho: #3A2E26;
+  --cor-esqueleto: #2f251f;
+  --cor-esqueleto-brilho: #3a2e26;
   --cor-veu: rgba(8, 6, 5, 0.65);
 
   --sombra-1: 0 1px 2px rgba(0, 0, 0, 0.3);

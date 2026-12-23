@@ -25,8 +25,13 @@ iniciarPagina('admin', async ({ session }) => {
 
   perfil = { ...admin.data, email: session.user.email };
   desenharFoto = ligarFoto({
-    avatar: $('avatar'), input: $('foto'), remover: $('remover-foto'),
-    perfil: () => perfil, aoMudar: (campos) => { perfil = { ...perfil, ...campos }; },
+    avatar: $('avatar'),
+    input: $('foto'),
+    remover: $('remover-foto'),
+    perfil: () => perfil,
+    aoMudar: (campos) => {
+      perfil = { ...perfil, ...campos };
+    },
   });
   ligarSenha($('form-senha'), $('esqueci-senha'), () => perfil.email);
   $('nome').value = perfil.nome ?? '';
@@ -53,7 +58,9 @@ async function salvarNome(e) {
   e.preventDefault();
   const nome = $('nome').value.trim() || null;
   await ocupado(e.target, async () => {
-    const { data: { session } } = await supabase.auth.getSession();
+    const {
+      data: { session },
+    } = await supabase.auth.getSession();
     const { error } = await supabase.from('admins').update({ nome }).eq('user_id', session.user.id);
     if (error) {
       console.error(error);
@@ -75,15 +82,13 @@ async function trocarEmail(e) {
   if (!email || !campo.checkValidity()) return avisar('Confira o e-mail novo.', 'erro');
   if (email === perfil.email.toLowerCase()) return avisar('Esse já é o seu e-mail de acesso.', 'erro');
   await ocupado(e.target, async () => {
-    const { error } = await supabase.auth.updateUser(
-      { email },
-      { emailRedirectTo: `${location.origin}/admin/perfil/?email=confirmado` },
-    );
+    const { error } = await supabase.auth.updateUser({ email }, { emailRedirectTo: `${location.origin}/admin/perfil/?email=confirmado` });
     if (error) {
       console.error(error);
-      const msg = error.code === 'email_exists'
-        ? 'Esse e-mail já é usado por outro acesso do sistema.'
-        : 'Não foi possível pedir a troca agora. Tente de novo em instantes.';
+      const msg =
+        error.code === 'email_exists'
+          ? 'Esse e-mail já é usado por outro acesso do sistema.'
+          : 'Não foi possível pedir a troca agora. Tente de novo em instantes.';
       return avisar(msg, 'erro');
     }
     campo.value = '';
@@ -100,13 +105,16 @@ async function salvarAgencia(e) {
   const dados = {
     nome: texto('nome'),
     whatsapp: texto('whatsapp')?.replace(/\D/g, '') || null,
-    instagram: texto('instagram')?.replace(/^@+/, '').replace(/^https?:\/\/(www\.)?instagram\.com\//, '').replace(/\/.*$/, '') || null,
+    instagram:
+      texto('instagram')
+        ?.replace(/^@+/, '')
+        .replace(/^https?:\/\/(www\.)?instagram\.com\//, '')
+        .replace(/\/.*$/, '') || null,
     email_contato: texto('email_contato')?.toLowerCase() ?? null,
   };
   if (dados.email_contato && !form.elements.email_contato.checkValidity()) return avisar('Confira o e-mail de contato.', 'erro');
   await ocupado(form, async () => {
-    const { error } = await supabase.from('agencia')
-      .upsert({ id: true, ...dados, atualizado_em: new Date().toISOString() });
+    const { error } = await supabase.from('agencia').upsert({ id: true, ...dados, atualizado_em: new Date().toISOString() });
     if (error) {
       console.error(error);
       return avisar('Não foi possível salvar. Tente de novo.', 'erro');

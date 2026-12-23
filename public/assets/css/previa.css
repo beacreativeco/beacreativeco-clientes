@@ -25,7 +25,7 @@
   cursor: pointer;
 }
 
-.previa-alternar[aria-pressed="true"] {
+.previa-alternar[aria-pressed='true'] {
   border-color: var(--periwinkle);
   background: var(--periwinkle);
   color: var(--cor-acao-texto);
@@ -52,7 +52,7 @@
   cursor: pointer;
 }
 
-.previa-formato[aria-pressed="true"] {
+.previa-formato[aria-pressed='true'] {
   background: var(--branco);
   box-shadow: 0 1px 3px color-mix(in srgb, var(--cor-texto) 20%, transparent);
   font-weight: 600;
@@ -88,12 +88,12 @@
   overflow: hidden;
   border: 2px solid transparent;
   border-radius: 8px;
-  background: #1F1A17;
+  background: #1f1a17;
   opacity: 0.45;
   cursor: pointer;
 }
 
-.previa-mini[aria-pressed="true"] {
+.previa-mini[aria-pressed='true'] {
   border-color: var(--periwinkle);
   opacity: 1;
 }
@@ -129,7 +129,9 @@
   min-width: min(100%, 260px);
   overflow: hidden;
   border-radius: 14px;
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--cor-texto) 25%, transparent), 0 10px 30px color-mix(in srgb, var(--cor-texto) 18%, transparent);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--cor-texto) 25%, transparent),
+    0 10px 30px color-mix(in srgb, var(--cor-texto) 18%, transparent);
   background: #000;
 }
 
@@ -139,13 +141,14 @@
 }
 
 .previa-tela {
-  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", Roboto, "Helvetica Neue", Arial, sans-serif,
-    "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji";
+  font-family:
+    -apple-system, BlinkMacSystemFont, 'SF Pro Text', Roboto, 'Helvetica Neue', Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
+    'Noto Color Emoji';
   -webkit-font-smoothing: antialiased;
 }
 
-.previa[data-formato="post"] .previa-tela,
-.previa[data-formato="carrossel"] .previa-tela {
+.previa[data-formato='post'] .previa-tela,
+.previa[data-formato='carrossel'] .previa-tela {
   /* O post (cabeçalho + 4:5 + ações + legenda) tem ~1,75 vez a largura de altura. */
   width: min(100%, 340px, (100svh - 150px) / 1.75);
   background: #fff;
@@ -154,14 +157,16 @@
 /* Arquivos crus: sem moldura de celular; a foto aparece inteira (contain, nunca cortada),
    do jeito que é, com fundo neutro em volta. Seletores com ".arq" na frente: a regra do
    post (.ig-post-item, "cover") vem depois no arquivo e, com o mesmo peso, venceria. */
-.previa[data-formato="arquivos"] .previa-tela {
+.previa[data-formato='arquivos'] .previa-tela {
   --fundo-cru: #222;
   width: min(100%, 420px);
   border-radius: 10px;
   background: var(--fundo-cru);
 }
 
-.arq .ig-post-midia { background: var(--fundo-cru); }
+.arq .ig-post-midia {
+  background: var(--fundo-cru);
+}
 
 .arq .arq-item {
   aspect-ratio: auto;
@@ -197,7 +202,10 @@
   stroke-linejoin: round;
 }
 
-.ig-icone svg circle[r="1.5"] { fill: currentColor; stroke: none; }
+.ig-icone svg circle[r='1.5'] {
+  fill: currentColor;
+  stroke: none;
+}
 
 .ig-icone-pequeno {
   width: calc(var(--u) * 15);
@@ -212,8 +220,8 @@
   height: calc(var(--u) * 32);
   overflow: hidden;
   border-radius: 50%;
-  background: linear-gradient(135deg, #C9C1E8, #F2D4C2);
-  color: #4D3B31;
+  background: linear-gradient(135deg, #c9c1e8, #f2d4c2);
+  color: #4d3b31;
   font-size: calc(var(--u) * 14);
   font-weight: 600;
 }
@@ -224,9 +232,13 @@
   object-fit: cover;
 }
 
-.ig-espaco { flex: 1; }
+.ig-espaco {
+  flex: 1;
+}
 
-.ig-tag { color: inherit; }
+.ig-tag {
+  color: inherit;
+}
 
 .ig-palco {
   position: absolute;
@@ -281,15 +293,23 @@
   height: 100%;
   min-height: calc(var(--u) * 200);
   padding: calc(var(--u) * 24);
-  background: #1F1A17;
+  background: #1f1a17;
   color: rgba(255, 255, 255, 0.85);
   font-size: calc(var(--u) * 14);
   text-align: center;
 }
 
-.ig-expirado p { margin: 0; }
-.ig-expirado a { color: #fff; font-weight: 600; }
-.ig-expirado-dica { opacity: 0.7; font-size: calc(var(--u) * 12); }
+.ig-expirado p {
+  margin: 0;
+}
+.ig-expirado a {
+  color: #fff;
+  font-weight: 600;
+}
+.ig-expirado-dica {
+  opacity: 0.7;
+  font-size: calc(var(--u) * 12);
+}
 
 .ig-vazio {
   padding: calc(var(--u) * 24);
@@ -332,7 +352,9 @@
   background: linear-gradient(transparent, rgba(0, 0, 0, 0.5));
 }
 
-.sem-interface .ig-ui { display: none; }
+.sem-interface .ig-ui {
+  display: none;
+}
 
 .ig-botao-som {
   display: inline-grid;
@@ -450,15 +472,21 @@
 }
 
 .ig-reels-legenda[hidden],
-.ig-post-legenda[hidden] { display: none; }
+.ig-post-legenda[hidden] {
+  display: none;
+}
 
 .ig-reels-legenda {
   line-height: 1.3;
   cursor: pointer;
 }
 
-.ig-reels-legenda .ig-tag { color: #E0F1FF; }
-.ig-reels-legenda .ig-mais { color: rgba(255, 255, 255, 0.7); }
+.ig-reels-legenda .ig-tag {
+  color: #e0f1ff;
+}
+.ig-reels-legenda .ig-mais {
+  color: rgba(255, 255, 255, 0.7);
+}
 
 /* Aberta, a legenda do Reels rola por cima do vídeo com um fundo escuro (como no app). */
 .ig-reels-legenda.aberta {
@@ -470,7 +498,9 @@
   background: rgba(0, 0, 0, 0.45);
 }
 
-.ig-mais { cursor: pointer; }
+.ig-mais {
+  cursor: pointer;
+}
 
 .ig-audio {
   display: inline-flex;
@@ -503,7 +533,7 @@
 }
 
 .ig-progresso::before {
-  content: "";
+  content: '';
   position: absolute;
   left: 0;
   right: 0;
@@ -540,11 +570,18 @@
   height: calc(var(--u) * 30);
 }
 
-.ig-som-flash.visivel { animation: ig-piscar 0.9s ease-out; }
+.ig-som-flash.visivel {
+  animation: ig-piscar 0.9s ease-out;
+}
 
 @keyframes ig-piscar {
-  0%, 60% { opacity: 1; }
-  100% { opacity: 0; }
+  0%,
+  60% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
 }
 
 /* Story */
@@ -583,9 +620,13 @@
   gap: calc(var(--u) * 8);
 }
 
-.ig-story-topo strong { font-weight: 600; }
+.ig-story-topo strong {
+  font-weight: 600;
+}
 
-.ig-tempo { color: rgba(255, 255, 255, 0.75); }
+.ig-tempo {
+  color: rgba(255, 255, 255, 0.75);
+}
 
 .ig-story-topo .ig-botao-som .ig-icone,
 .ig-story-topo > .ig-icone {
@@ -620,7 +661,9 @@
   pointer-events: none;
 }
 
-.com-guias .ig-guias { display: block; }
+.com-guias .ig-guias {
+  display: block;
+}
 
 .ig-faixa {
   position: absolute;
@@ -628,9 +671,11 @@
   align-items: center;
   justify-content: center;
   border: 1px dashed rgba(255, 255, 255, 0.9);
-  background: repeating-linear-gradient(-45deg,
+  background: repeating-linear-gradient(
+    -45deg,
     rgba(123, 133, 206, 0.5) 0 calc(var(--u) * 6),
-    rgba(123, 133, 206, 0.28) calc(var(--u) * 6) calc(var(--u) * 12));
+    rgba(123, 133, 206, 0.28) calc(var(--u) * 6) calc(var(--u) * 12)
+  );
 }
 
 .ig-faixa-nome {
@@ -664,7 +709,9 @@
   padding: 0 calc(var(--u) * 10) 0 calc(var(--u) * 12);
 }
 
-.ig-post-topo strong { font-weight: 600; }
+.ig-post-topo strong {
+  font-weight: 600;
+}
 
 .ig-post-topo .ig-icone {
   width: calc(var(--u) * 22);
@@ -683,7 +730,9 @@
   scrollbar-width: none;
 }
 
-.ig-post-trilho::-webkit-scrollbar { display: none; }
+.ig-post-trilho::-webkit-scrollbar {
+  display: none;
+}
 
 .ig-post-trilho:focus-visible {
   outline: 2px solid var(--periwinkle);
@@ -725,7 +774,9 @@
   font-weight: 600;
 }
 
-.ig-post-contador[hidden] { display: none; }
+.ig-post-contador[hidden] {
+  display: none;
+}
 
 /* Setinhas do carrossel: só em telas com mouse (no celular, desliza com o dedo). */
 .ig-seta {
@@ -745,19 +796,29 @@
   cursor: pointer;
 }
 
-.ig-seta-anterior { left: calc(var(--u) * 10); }
-.ig-seta-proxima { right: calc(var(--u) * 10); }
+.ig-seta-anterior {
+  left: calc(var(--u) * 10);
+}
+.ig-seta-proxima {
+  right: calc(var(--u) * 10);
+}
 
 .ig-seta .ig-icone {
   width: calc(var(--u) * 16);
   height: calc(var(--u) * 16);
 }
 
-.ig-seta .ig-icone svg { stroke-width: 2.6; }
+.ig-seta .ig-icone svg {
+  stroke-width: 2.6;
+}
 
 @media (hover: hover) and (pointer: fine) {
-  .ig-seta { display: grid; }
-  .ig-seta[hidden] { display: none; }
+  .ig-seta {
+    display: grid;
+  }
+  .ig-seta[hidden] {
+    display: none;
+  }
 }
 
 .ig-botao-som-feed {
@@ -785,7 +846,9 @@
   padding: 0 calc(var(--u) * 12);
 }
 
-.ig-post-acoes > .ig-icone:last-child { margin-left: auto; }
+.ig-post-acoes > .ig-icone:last-child {
+  margin-left: auto;
+}
 
 .ig-acao-linha {
   display: inline-flex;
@@ -812,7 +875,9 @@
   background: #c7c7c7;
 }
 
-.ig-ponto.ativo { background: #0095f6; }
+.ig-ponto.ativo {
+  background: #0095f6;
+}
 
 .ig-post-texto {
   display: grid;
@@ -820,22 +885,34 @@
   padding: 0 calc(var(--u) * 12) calc(var(--u) * 16);
 }
 
-.ig-post-texto p { margin: 0; }
+.ig-post-texto p {
+  margin: 0;
+}
 
-.ig-post-legenda { line-height: 1.35; }
+.ig-post-legenda {
+  line-height: 1.35;
+}
 
-.ig-post-legenda strong { font-weight: 600; }
+.ig-post-legenda strong {
+  font-weight: 600;
+}
 
-.ig-post-legenda .ig-tag { color: #00376b; }
+.ig-post-legenda .ig-tag {
+  color: #00376b;
+}
 
-.ig-post-legenda .ig-mais { color: #737373; }
+.ig-post-legenda .ig-mais {
+  color: #737373;
+}
 
 .ig-post-comentarios,
 .ig-post-data {
   color: #737373;
 }
 
-.ig-post-data { font-size: calc(var(--u) * 11.5); }
+.ig-post-data {
+  font-size: calc(var(--u) * 11.5);
+}
 
 /* Story não tem legenda no Instagram: o texto fica embaixo da tela, de referência. */
 .previa-legenda-story {
@@ -843,9 +920,13 @@
   font-size: 0.875rem;
 }
 
-.previa-legenda-story[hidden] { display: none; }
+.previa-legenda-story[hidden] {
+  display: none;
+}
 
-.previa-legenda-story p { margin: 0; }
+.previa-legenda-story p {
+  margin: 0;
+}
 
 .previa-legenda-story .previa-legenda-story-aviso {
   margin-bottom: 4px;
@@ -858,7 +939,9 @@
   overflow-wrap: anywhere;
 }
 
-.previa-legenda-story .ig-tag { color: var(--periwinkle-escuro); }
+.previa-legenda-story .ig-tag {
+  color: var(--periwinkle-escuro);
+}
 
 /* ---------- Prévia sem nenhum arquivo: estado vazio leve ---------- */
 .previa[data-vazia] .previa-tela {

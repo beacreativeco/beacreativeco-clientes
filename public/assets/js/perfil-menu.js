@@ -70,7 +70,11 @@ export function montarMenuPerfil(perfil, { linkPerfil }) {
   }
 
   // Aparência: claro, escuro ou do aparelho (tema.js guarda a escolha neste aparelho).
-  const opcoesAparencia = [['claro', 'Claro'], ['escuro', 'Escuro'], ['aparelho', 'Do aparelho']].map(([valor, texto]) => {
+  const opcoesAparencia = [
+    ['claro', 'Claro'],
+    ['escuro', 'Escuro'],
+    ['aparelho', 'Do aparelho'],
+  ].map(([valor, texto]) => {
     const b = el('button', 'perfil-aparencia-opcao', texto);
     b.type = 'button';
     b.dataset.valor = valor;
@@ -81,13 +85,18 @@ export function montarMenuPerfil(perfil, { linkPerfil }) {
     const atual = window.beaTema?.escolha() ?? 'aparelho';
     opcoesAparencia.forEach((b) => b.setAttribute('aria-checked', String(b.dataset.valor === atual)));
   };
-  opcoesAparencia.forEach((b) => b.addEventListener('click', () => {
-    window.beaTema?.definir(b.dataset.valor);
-    marcarAparencia();
-  }));
-  const aparencia = el('div', 'perfil-aparencia',
+  opcoesAparencia.forEach((b) =>
+    b.addEventListener('click', () => {
+      window.beaTema?.definir(b.dataset.valor);
+      marcarAparencia();
+    }),
+  );
+  const aparencia = el(
+    'div',
+    'perfil-aparencia',
     el('span', 'perfil-aparencia-titulo', 'Aparência'),
-    el('div', 'perfil-aparencia-opcoes', ...opcoesAparencia));
+    el('div', 'perfil-aparencia-opcoes', ...opcoesAparencia),
+  );
   aparencia.setAttribute('role', 'group');
   aparencia.setAttribute('aria-label', 'Aparência');
   marcarAparencia();
@@ -140,7 +149,9 @@ export function montarMenuPerfil(perfil, { linkPerfil }) {
     fechar();
     instalarAgora();
   });
-  window.addEventListener('instalacao-mudou', (e) => { instalar.hidden = !e.detail.pode; });
+  window.addEventListener('instalacao-mudou', (e) => {
+    instalar.hidden = !e.detail.pode;
+  });
   botaoSair.addEventListener('click', sair);
   document.addEventListener('click', (e) => {
     if (!caixa.contains(e.target)) fechar();

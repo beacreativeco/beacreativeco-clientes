@@ -15,8 +15,7 @@ import { rest, cabecalhosServidor } from '../../_lib/banco.js';
 import { PASTAS, CHAVE_PERFIL, chaveDaUrl } from '../../_lib/integracoes/armazenamento/midias.js';
 
 async function carregar(env, clienteId) {
-  const [cliente] = (await rest(env,
-    `clientes?select=id,nome,user_id,login_ativo,arquivado_em,contato_foto_url&id=eq.${clienteId}`)) ?? [];
+  const [cliente] = (await rest(env, `clientes?select=id,nome,user_id,login_ativo,arquivado_em,contato_foto_url&id=eq.${clienteId}`)) ?? [];
   if (!cliente || cliente.arquivado_em) return {};
   const conteudos = (await rest(env, `conteudos?select=id,status,na_vitrine&cliente_id=eq.${clienteId}`)) ?? [];
   const naVitrine = conteudos.filter((c) => c.status === 'aprovado' && c.na_vitrine);
@@ -40,7 +39,7 @@ async function chavesComPrefixo(env, prefixo) {
 async function chavesDoConteudo(env, conteudoId) {
   const objetos = [];
   for (const prefixo of [...PASTAS.map((p) => `${p}/`), '']) {
-    objetos.push(...await chavesComPrefixo(env, `${prefixo}${conteudoId}/`));
+    objetos.push(...(await chavesComPrefixo(env, `${prefixo}${conteudoId}/`)));
   }
   return objetos;
 }
@@ -95,7 +94,10 @@ export async function onRequestPost({ request, env }) {
   const { cliente, conteudos, naVitrine } = await carregar(env, clienteId);
   if (!cliente) return responder(404, 'Cliente não encontrado.');
   if (!podeExcluir(cliente)) return responder(409, 'Suspenda o acesso do cliente antes de excluir.');
-  const normalizar = (t) => String(t ?? '').trim().toLocaleLowerCase('pt-BR');
+  const normalizar = (t) =>
+    String(t ?? '')
+      .trim()
+      .toLocaleLowerCase('pt-BR');
   if (normalizar(corpo.nome) !== normalizar(cliente.nome)) {
     return responder(400, 'O nome digitado não confere com o do cliente.');
   }
@@ -125,7 +127,10 @@ export async function onRequestPost({ request, env }) {
   // 2. Conteúdos (mídias, notas internas e avisos vão junto, em cascata) e a conversa. As
   // mensagens ficam sem conteúdo quando ele é apagado; só as dos conteúdos da vitrine ficam.
   for (let i = 0; i < apagar.length; i += 100) {
-    const ids = apagar.slice(i, i + 100).map((c) => c.id).join(',');
+    const ids = apagar
+      .slice(i, i + 100)
+      .map((c) => c.id)
+      .join(',');
     await rest(env, `conteudos?id=in.(${ids})`, { metodo: 'DELETE', retornar: false });
   }
   await rest(env, `mensagens?cliente_id=eq.${clienteId}&conteudo_id=is.null`, { metodo: 'DELETE', retornar: false });
@@ -133,7 +138,8 @@ export async function onRequestPost({ request, env }) {
   // 3. Login.
   if (cliente.user_id) {
     const resp = await fetch(`${env.SUPABASE_URL}/auth/v1/admin/users/${cliente.user_id}`, {
-      method: 'DELETE', headers: cabecalhosServidor(env),
+      method: 'DELETE',
+      headers: cabecalhosServidor(env),
     });
     if (!resp.ok && resp.status !== 404) {
       console.error('excluir login', resp.status, await resp.text());
@@ -144,11 +150,18 @@ export async function onRequestPost({ request, env }) {
   // 4. Cadastro: apagado de vez, ou arquivado só para a vitrine.
   if (manter) {
     await rest(env, `clientes?id=eq.${clienteId}`, {
-      metodo: 'PATCH', retornar: false,
+      metodo: 'PATCH',
+      retornar: false,
       corpo: {
-        arquivado_em: new Date().toISOString(), user_id: null, login_ativo: false,
-        email: null, whatsapp: null, drive_pasta_url: null, trello_board_id: null,
-        contato_nome: null, contato_foto_url: null,
+        arquivado_em: new Date().toISOString(),
+        user_id: null,
+        login_ativo: false,
+        email: null,
+        whatsapp: null,
+        drive_pasta_url: null,
+        trello_board_id: null,
+        contato_nome: null,
+        contato_foto_url: null,
       },
     });
   } else {

@@ -13,14 +13,16 @@ export async function onRequestPost({ request, env }) {
   const corpo = await request.json().catch(() => null);
   const { chave, uploadId, partes } = corpo ?? {};
   const conteudoId = conteudoDaChave(chave);
-  const partesOk = Array.isArray(partes) && partes.length > 0 && partes.length <= 10000 &&
+  const partesOk =
+    Array.isArray(partes) &&
+    partes.length > 0 &&
+    partes.length <= 10000 &&
     partes.every((p) => Number.isInteger(p?.partNumber) && typeof p?.etag === 'string');
   if (!conteudoId || !uploadId || !partesOk) return responder(400, 'Upload inválido.');
 
   let objeto;
   try {
-    objeto = await env.MIDIAS.resumeMultipartUpload(chave, uploadId)
-      .complete(partes.map(({ partNumber, etag }) => ({ partNumber, etag })));
+    objeto = await env.MIDIAS.resumeMultipartUpload(chave, uploadId).complete(partes.map(({ partNumber, etag }) => ({ partNumber, etag })));
   } catch (err) {
     console.error('complete', err);
     return responder(502, 'Não foi possível finalizar o envio do arquivo.');
@@ -32,8 +34,10 @@ export async function onRequestPost({ request, env }) {
     return responder(404, 'O conteúdo foi excluído durante o envio.');
   }
 
-  const ultimas = await rest(env,
-    `midias?select=ordem&conteudo_id=eq.${conteudoId}&versao=eq.${conteudo.versao_atual}&order=ordem.desc&limit=1`);
+  const ultimas = await rest(
+    env,
+    `midias?select=ordem&conteudo_id=eq.${conteudoId}&versao=eq.${conteudo.versao_atual}&order=ordem.desc&limit=1`,
+  );
   const regra = tipoDaChave(chave);
 
   const [midia] = await rest(env, 'midias', {

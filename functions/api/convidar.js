@@ -48,9 +48,13 @@ export async function onRequestPost({ request, env }) {
   const respConvite = await fetch(endereco, {
     method: 'POST',
     headers: { ...cabecalhosServidor(env), 'Content-Type': 'application/json' },
-    body: JSON.stringify(soLink
-      ? { ...(tipo === 'invite' ? dados : { email: cliente.email }), type: tipo, redirect_to: destino }
-      : (tipo === 'invite' ? dados : { email: cliente.email })),
+    body: JSON.stringify(
+      soLink
+        ? { ...(tipo === 'invite' ? dados : { email: cliente.email }), type: tipo, redirect_to: destino }
+        : tipo === 'invite'
+          ? dados
+          : { email: cliente.email },
+    ),
   });
 
   if (!respConvite.ok) {
@@ -72,7 +76,9 @@ export async function onRequestPost({ request, env }) {
   if (novoId && novoId !== cliente.user_id) {
     try {
       await rest(env, `clientes?id=eq.${cliente.id}`, {
-        metodo: 'PATCH', corpo: { user_id: novoId }, retornar: false,
+        metodo: 'PATCH',
+        corpo: { user_id: novoId },
+        retornar: false,
       });
     } catch {
       return responder(500, 'O convite saiu, mas a conta não foi ligada ao cliente. Avise o suporte técnico.');

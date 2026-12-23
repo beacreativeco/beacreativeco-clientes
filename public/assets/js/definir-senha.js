@@ -14,12 +14,16 @@ function mostrar(texto, tipo = 'erro') {
 // O link do convite/recuperação traz o token na URL; o supabase-js
 // troca por uma sessão automaticamente ao iniciar.
 const erroNaUrl = new URLSearchParams(window.location.hash.slice(1)).get('error_description');
-const { data: { session } } = await supabase.auth.getSession();
+const {
+  data: { session },
+} = await supabase.auth.getSession();
 
 if (!session) {
-  mostrar(erroNaUrl
-    ? 'Este link expirou ou já foi usado. Na tela de login, toque em “Esqueci minha senha” ou peça um novo convite à BeaCreative.'
-    : 'Abra esta página pelo link que chegou no seu e-mail.');
+  mostrar(
+    erroNaUrl
+      ? 'Este link expirou ou já foi usado. Na tela de login, toque em “Esqueci minha senha” ou peça um novo convite à BeaCreative.'
+      : 'Abra esta página pelo link que chegou no seu e-mail.',
+  );
 } else {
   form.hidden = false;
 }

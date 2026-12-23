@@ -21,15 +21,19 @@ const FAIXAS = {
 const SEGUNDOS_FOTO_STORY = 5;
 
 const ICONES = {
-  coracao: '<path d="M12 20.3s-7.4-4.5-9.1-9.1C1.7 7.9 3.8 4.6 7.2 4.6c2 0 3.5 1.1 4.8 2.9 1.3-1.8 2.8-2.9 4.8-2.9 3.4 0 5.5 3.3 4.3 6.6-1.7 4.6-9.1 9.1-9.1 9.1z"/>',
+  coracao:
+    '<path d="M12 20.3s-7.4-4.5-9.1-9.1C1.7 7.9 3.8 4.6 7.2 4.6c2 0 3.5 1.1 4.8 2.9 1.3-1.8 2.8-2.9 4.8-2.9 3.4 0 5.5 3.3 4.3 6.6-1.7 4.6-9.1 9.1-9.1 9.1z"/>',
   balao: '<path d="M20.6 11.6a8.6 8.6 0 0 1-12.5 7.6l-4.6 1.3 1.4-4.4a8.6 8.6 0 1 1 15.7-4.5z"/>',
   aviao: '<path d="M21.4 3.2 2.9 10.3l7.3 3.2 3.2 7.3z"/><path d="m21.4 3.2-11.2 10.3"/>',
   salvar: '<path d="M6.2 3.6h11.6v16.8L12 15.3l-5.8 5.1z"/>',
-  repostar: '<path d="m16.8 2.8 3 3-3 3"/><path d="M4.2 11.2V9.8a4 4 0 0 1 4-4h11.4"/><path d="m7.2 21.2-3-3 3-3"/><path d="M19.8 12.8v1.4a4 4 0 0 1-4 4H4.4"/>',
+  repostar:
+    '<path d="m16.8 2.8 3 3-3 3"/><path d="M4.2 11.2V9.8a4 4 0 0 1 4-4h11.4"/><path d="m7.2 21.2-3-3 3-3"/><path d="M19.8 12.8v1.4a4 4 0 0 1-4 4H4.4"/>',
   mais: '<circle cx="5.5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="18.5" cy="12" r="1.5"/>',
-  camera: '<path d="M3.2 8.6a2.4 2.4 0 0 1 2.4-2.4h2.1l1.6-2.2h5.4l1.6 2.2h2.1a2.4 2.4 0 0 1 2.4 2.4v9a2.4 2.4 0 0 1-2.4 2.4H5.6a2.4 2.4 0 0 1-2.4-2.4z"/><circle cx="12" cy="13" r="3.6"/>',
+  camera:
+    '<path d="M3.2 8.6a2.4 2.4 0 0 1 2.4-2.4h2.1l1.6-2.2h5.4l1.6 2.2h2.1a2.4 2.4 0 0 1 2.4 2.4v9a2.4 2.4 0 0 1-2.4 2.4H5.6a2.4 2.4 0 0 1-2.4-2.4z"/><circle cx="12" cy="13" r="3.6"/>',
   nota: '<path d="M9 17.5V5.2l10.5-2v12"/><circle cx="6.4" cy="17.6" r="2.6"/><circle cx="16.9" cy="15.3" r="2.6"/>',
-  somLigado: '<path d="M4 9.4h3.4L12 5.6v12.8l-4.6-3.8H4z"/><path d="M15.4 9.2a4 4 0 0 1 0 5.6"/><path d="M17.9 6.6a7.6 7.6 0 0 1 0 10.8"/>',
+  somLigado:
+    '<path d="M4 9.4h3.4L12 5.6v12.8l-4.6-3.8H4z"/><path d="M15.4 9.2a4 4 0 0 1 0 5.6"/><path d="M17.9 6.6a7.6 7.6 0 0 1 0 10.8"/>',
   somDesligado: '<path d="M4 9.4h3.4L12 5.6v12.8l-4.6-3.8H4z"/><path d="m15.6 9.5 5 5"/><path d="m20.6 9.5-5 5"/>',
   fechar: '<path d="m5.5 5.5 13 13"/><path d="m18.5 5.5-13 13"/>',
   abrir: '<path d="m6.5 9.5 5.5 5.5 5.5-5.5"/>',
@@ -56,8 +60,14 @@ function icone(nome, classe = '') {
 
 function arroba(cliente) {
   if (cliente?.instagram) return cliente.instagram.replace(/^@/, '');
-  return (cliente?.nome || 'cliente').normalize('NFD').replace(/[̀-ͯ]/g, '')
-    .toLowerCase().replace(/[^a-z0-9._]+/g, '').slice(0, 30) || 'cliente';
+  return (
+    (cliente?.nome || 'cliente')
+      .normalize('NFD')
+      .replace(/[̀-ͯ]/g, '')
+      .toLowerCase()
+      .replace(/[^a-z0-9._]+/g, '')
+      .slice(0, 30) || 'cliente'
+  );
 }
 
 function avatar(cliente) {
@@ -100,7 +110,8 @@ function criarLegenda(classe, { prefixo = null, linhas = 2, fechaAoTocar = false
     p.replaceChildren(
       ...(prefixo ? [el('strong', null, prefixo), ' '] : []),
       textoComTags(corte ? texto.slice(0, n).trimEnd() : texto),
-      ...(corte ? ['… ', el('span', 'ig-mais', 'mais')] : []));
+      ...(corte ? ['… ', el('span', 'ig-mais', 'mais')] : []),
+    );
   }
 
   function cortar() {
@@ -116,7 +127,8 @@ function criarLegenda(classe, { prefixo = null, linhas = 2, fechaAoTocar = false
     while (naoCabe - cabe > 1) {
       const meio = Math.floor((cabe + naoCabe) / 2);
       montar(meio);
-      if (p.scrollHeight <= limite) cabe = meio; else naoCabe = meio;
+      if (p.scrollHeight <= limite) cabe = meio;
+      else naoCabe = meio;
     }
     // Termina numa palavra inteira, a não ser que a última palavra seja enorme.
     const espaco = Math.max(texto.lastIndexOf(' ', cabe), texto.lastIndexOf('\n', cabe));
@@ -184,10 +196,17 @@ function criarMidia(m, { video: opcoesVideo = {}, fundo = false, drive = '' } = 
   const fundoImg = img.cloneNode();
   fundoImg.className = 'ig-imagem-fundo';
   const caixa = el('div', 'ig-imagem-com-fundo', fundoImg, img);
-  img.addEventListener('error', () => {
-    fetch(m.arquivo_url, { method: 'HEAD', cache: 'no-store' })
-      .then((r) => { if (r.status === 404) caixa.replaceWith(expirado(drive)); }).catch(() => {});
-  }, { once: true });
+  img.addEventListener(
+    'error',
+    () => {
+      fetch(m.arquivo_url, { method: 'HEAD', cache: 'no-store' })
+        .then((r) => {
+          if (r.status === 404) caixa.replaceWith(expirado(drive));
+        })
+        .catch(() => {});
+    },
+    { once: true },
+  );
   return caixa;
 }
 
@@ -198,8 +217,7 @@ function vazio(texto) {
 function guias(formato) {
   const camada = el('div', 'ig-guias');
   for (const f of FAIXAS[formato] ?? []) {
-    const faixa = el('div', 'ig-faixa', el('span', 'ig-faixa-nome',
-      `${f.nome} · ${f.largura ? `${f.largura} px` : `${f.altura} px`}`));
+    const faixa = el('div', 'ig-faixa', el('span', 'ig-faixa-nome', `${f.nome} · ${f.largura ? `${f.largura} px` : `${f.altura} px`}`));
     const pct = (px, total) => `${(px / total) * 100}%`;
     if (f.topo != null) faixa.style.top = pct(f.topo, 1920);
     if (f.base != null) faixa.style.bottom = pct(f.base, 1920);
@@ -236,30 +254,34 @@ function montarReels(estado, tela) {
   const progresso = el('div', 'ig-progresso', el('span', 'ig-progresso-feito'));
   const legenda = criarLegenda('ig-reels-legenda', { fechaAoTocar: true });
 
-  const ui = el('div', 'ig-ui',
+  const ui = el(
+    'div',
+    'ig-ui',
     el('div', 'ig-sombra-topo'),
     el('div', 'ig-sombra-base'),
-    el('div', 'ig-reels-topo',
-      el('span', 'ig-reels-titulo', 'Reels', icone('abrir', 'ig-icone-pequeno')),
-      icone('camera')),
-    el('div', 'ig-reels-trilho',
+    el('div', 'ig-reels-topo', el('span', 'ig-reels-titulo', 'Reels', icone('abrir', 'ig-icone-pequeno')), icone('camera')),
+    el(
+      'div',
+      'ig-reels-trilho',
       el('span', 'ig-acao', icone('coracao'), el('small', null, '2.481')),
       el('span', 'ig-acao', icone('balao'), el('small', null, '96')),
       el('span', 'ig-acao', icone('repostar'), el('small', null, '37')),
       el('span', 'ig-acao', icone('aviao'), el('small', null, '152')),
       el('span', 'ig-acao', icone('mais')),
-      el('span', 'ig-reels-capa-audio', avatar(estado.cliente))),
-    el('div', 'ig-reels-info',
-      el('div', 'ig-perfil', avatar(estado.cliente), el('strong', null, arroba(estado.cliente)),
-        el('span', 'ig-seguir', 'Seguir')),
+      el('span', 'ig-reels-capa-audio', avatar(estado.cliente)),
+    ),
+    el(
+      'div',
+      'ig-reels-info',
+      el('div', 'ig-perfil', avatar(estado.cliente), el('strong', null, arroba(estado.cliente)), el('span', 'ig-seguir', 'Seguir')),
       legenda.elemento,
-      el('div', 'ig-audio', icone('nota', 'ig-icone-pequeno'),
-        el('span', null, `${arroba(estado.cliente)} · Áudio original`))),
-    progresso);
+      el('div', 'ig-audio', icone('nota', 'ig-icone-pequeno'), el('span', null, `${arroba(estado.cliente)} · Áudio original`)),
+    ),
+    progresso,
+  );
 
   raiz.append(palco, ui, flash, guias('reels'));
   tela.append(raiz);
-
 
   if (video) {
     // Toque no vídeo liga/desliga o som, com o ícone piscando no meio (como no app).
@@ -281,9 +303,13 @@ function montarReels(estado, tela) {
   }
 
   return {
-    atualizarTexto() { legenda.definir(estado.legenda.trim()); },
+    atualizarTexto() {
+      legenda.definir(estado.legenda.trim());
+    },
     recortar: () => legenda.recortar(),
-    parar() { video?.pause(); },
+    parar() {
+      video?.pause();
+    },
   };
 }
 
@@ -293,27 +319,33 @@ function montarStory(estado, tela) {
   const itens = estado.midias;
   const raiz = el('div', 'ig-story');
   const palco = el('div', 'ig-palco');
-  const barras = el('div', 'ig-story-barras',
-    (itens.length ? itens : [null]).map(() => el('span', 'ig-barra', el('span', 'ig-barra-feita'))));
+  const barras = el(
+    'div',
+    'ig-story-barras',
+    (itens.length ? itens : [null]).map(() => el('span', 'ig-barra', el('span', 'ig-barra-feita'))),
+  );
   const botaoSom = el('button', 'ig-botao-som', icone('somDesligado'));
   botaoSom.type = 'button';
   botaoSom.setAttribute('aria-label', 'Ligar o som');
 
-  const ui = el('div', 'ig-ui',
+  const ui = el(
+    'div',
+    'ig-ui',
     el('div', 'ig-sombra-topo'),
     barras,
-    el('div', 'ig-story-topo',
+    el(
+      'div',
+      'ig-story-topo',
       avatar(estado.cliente),
       el('strong', null, arroba(estado.cliente)),
       el('span', 'ig-tempo', '2 h'),
       el('span', 'ig-espaco'),
       botaoSom,
       icone('mais'),
-      icone('fechar')),
-    el('div', 'ig-story-base',
-      el('span', 'ig-responder', 'Enviar mensagem'),
-      icone('coracao'),
-      icone('aviao')));
+      icone('fechar'),
+    ),
+    el('div', 'ig-story-base', el('span', 'ig-responder', 'Enviar mensagem'), icone('coracao'), icone('aviao')),
+  );
 
   raiz.append(palco, ui, guias('story'));
   tela.append(raiz);
@@ -325,7 +357,7 @@ function montarStory(estado, tela) {
   }
 
   let atual = 0;
-  let inicio = 0;        // performance.now() do começo do item, descontadas as pausas
+  let inicio = 0; // performance.now() do começo do item, descontadas as pausas
   let pausadoEm = null;
   let somLigado = false;
   let quadro = 0;
@@ -335,7 +367,9 @@ function montarStory(estado, tela) {
   function mostrar(i) {
     atual = (i + itens.length) % itens.length;
     const m = itens[atual];
-    feitas.forEach((f, n) => { f.style.width = n < atual ? '100%' : '0%'; });
+    feitas.forEach((f, n) => {
+      f.style.width = n < atual ? '100%' : '0%';
+    });
     video?.pause();
     const midia = criarMidia(m, { fundo: true, video: { autoplay: true, muted: !somLigado }, drive: estado.drive });
     video = m.tipo === 'video' ? midia : null;
@@ -457,10 +491,22 @@ function criarTrilho(itens, montarItem, { classe, vazioTexto, memoria, chave }) 
     };
     // Deslizar com o dedo: o encaixe decide a imagem, marcada quando a rolagem termina.
     trilho.addEventListener('scrollend', () => marcar());
-    trilho.addEventListener('scroll', () => { if (!('onscrollend' in trilho)) marcar(); }, { passive: true });
+    trilho.addEventListener(
+      'scroll',
+      () => {
+        if (!('onscrollend' in trilho)) marcar();
+      },
+      { passive: true },
+    );
     // Depois do clique o foco vai para as imagens: a seta some na ponta e o teclado continua.
-    setaAnterior.addEventListener('click', () => { irPara(atual() - 1); trilho.focus({ preventScroll: true }); });
-    setaProxima.addEventListener('click', () => { irPara(atual() + 1); trilho.focus({ preventScroll: true }); });
+    setaAnterior.addEventListener('click', () => {
+      irPara(atual() - 1);
+      trilho.focus({ preventScroll: true });
+    });
+    setaProxima.addEventListener('click', () => {
+      irPara(atual() + 1);
+      trilho.focus({ preventScroll: true });
+    });
     // Teclado só com a prévia em foco: na legenda, as setas continuam movendo o cursor.
     trilho.tabIndex = 0;
     trilho.setAttribute('aria-label', `Carrossel com ${itens.length} itens. Use as setas para navegar.`);
@@ -479,7 +525,9 @@ function criarTrilho(itens, montarItem, { classe, vazioTexto, memoria, chave }) 
     midia,
     pontos: itens.length > 1 ? pontos : null,
     // Depois de entrar na página: antes disso o trilho não tem largura.
-    posicionar() { if (itens.length > 1) irPara(memoria[chave] ?? 0, false); },
+    posicionar() {
+      if (itens.length > 1) irPara(memoria[chave] ?? 0, false);
+    },
   };
 }
 
@@ -488,48 +536,65 @@ function montarFeed(estado, tela) {
   const nome = arroba(estado.cliente);
   const videos = [];
 
-  const { midia, pontos, posicionar } = criarTrilho(itens, (m) => {
-    const item = el('div', 'ig-post-item', criarMidia(m, { video: { loop: true, autoplay: true }, drive: estado.drive }));
-    if (m.tipo === 'video') {
-      const v = item.firstChild;
-      videos.push(v);
-      const som = el('button', 'ig-botao-som ig-botao-som-feed', icone('somDesligado'));
-      som.type = 'button';
-      som.setAttribute('aria-label', 'Ligar o som');
-      som.addEventListener('click', () => {
-        v.muted = !v.muted;
-        som.replaceChildren(icone(v.muted ? 'somDesligado' : 'somLigado'));
-      });
-      item.append(som);
-    }
-    return item;
-  }, { classe: 'ig-post-item', vazioTexto: 'Adicione as imagens para ver a prévia.', memoria: estado, chave: 'posicaoCarrossel' });
+  const { midia, pontos, posicionar } = criarTrilho(
+    itens,
+    (m) => {
+      const item = el('div', 'ig-post-item', criarMidia(m, { video: { loop: true, autoplay: true }, drive: estado.drive }));
+      if (m.tipo === 'video') {
+        const v = item.firstChild;
+        videos.push(v);
+        const som = el('button', 'ig-botao-som ig-botao-som-feed', icone('somDesligado'));
+        som.type = 'button';
+        som.setAttribute('aria-label', 'Ligar o som');
+        som.addEventListener('click', () => {
+          v.muted = !v.muted;
+          som.replaceChildren(icone(v.muted ? 'somDesligado' : 'somLigado'));
+        });
+        item.append(som);
+      }
+      return item;
+    },
+    { classe: 'ig-post-item', vazioTexto: 'Adicione as imagens para ver a prévia.', memoria: estado, chave: 'posicaoCarrossel' },
+  );
 
   const legenda = criarLegenda('ig-post-legenda', { prefixo: nome });
 
-  const post = el('article', 'ig-post',
+  const post = el(
+    'article',
+    'ig-post',
     el('header', 'ig-post-topo', avatar(estado.cliente), el('strong', null, nome), el('span', 'ig-espaco'), icone('mais')),
     midia,
     pontos,
-    el('div', 'ig-post-acoes',
+    el(
+      'div',
+      'ig-post-acoes',
       el('span', 'ig-acao-linha', icone('coracao'), el('small', null, '1.024')),
       el('span', 'ig-acao-linha', icone('balao'), el('small', null, '48')),
       el('span', 'ig-acao-linha', icone('repostar'), el('small', null, '9')),
       el('span', 'ig-acao-linha', icone('aviao'), el('small', null, '31')),
-      icone('salvar')),
-    el('div', 'ig-post-texto',
+      icone('salvar'),
+    ),
+    el(
+      'div',
+      'ig-post-texto',
       legenda.elemento,
       el('p', 'ig-post-comentarios', 'Ver todos os 48 comentários'),
-      el('p', 'ig-post-data', dataDoFeed(estado.data))));
+      el('p', 'ig-post-data', dataDoFeed(estado.data)),
+    ),
+  );
 
   tela.append(post);
   // Mudou a ordem ou um arquivo: continua na mesma posição, sem animar.
   posicionar();
 
   return {
-    atualizarTexto() { legenda.definir(estado.legenda.trim()); },
+    atualizarTexto() {
+      legenda.definir(estado.legenda.trim());
+    },
     recortar: () => legenda.recortar(),
-    parar() { videos.forEach((v) => v.pause()); },
+    parar() {
+      videos.forEach((v) => v.pause());
+    },
   };
 }
 
@@ -538,18 +603,24 @@ function montarFeed(estado, tela) {
 // Como o arquivo é, sem moldura do Instagram: foto inteira, vídeo com os controles do navegador.
 function montarArquivos(estado, tela) {
   const videos = [];
-  const { midia, pontos, posicionar } = criarTrilho(estado.midias, (m) => {
-    const conteudo = criarMidia(m, { video: { controls: true, muted: false, preload: 'metadata' }, drive: estado.drive });
-    if (m.tipo === 'video' && conteudo.tagName === 'VIDEO') videos.push(conteudo);
-    return el('div', 'ig-post-item arq-item', conteudo);
-  }, { classe: 'ig-post-item arq-item', vazioTexto: 'Nenhum arquivo nesta versão ainda.', memoria: estado, chave: 'posicaoArquivos' });
+  const { midia, pontos, posicionar } = criarTrilho(
+    estado.midias,
+    (m) => {
+      const conteudo = criarMidia(m, { video: { controls: true, muted: false, preload: 'metadata' }, drive: estado.drive });
+      if (m.tipo === 'video' && conteudo.tagName === 'VIDEO') videos.push(conteudo);
+      return el('div', 'ig-post-item arq-item', conteudo);
+    },
+    { classe: 'ig-post-item arq-item', vazioTexto: 'Nenhum arquivo nesta versão ainda.', memoria: estado, chave: 'posicaoArquivos' },
+  );
 
   tela.append(el('div', 'arq', midia, pontos));
   posicionar();
   return {
     atualizarTexto() {},
     recortar() {},
-    parar() { videos.forEach((v) => v.pause()); },
+    parar() {
+      videos.forEach((v) => v.pause());
+    },
   };
 }
 
@@ -558,12 +629,19 @@ function montarSemArquivos(tela, aoPedirArquivos) {
   const icone = el('span', 'previa-vazia-icone');
   icone.setAttribute('aria-hidden', 'true');
   // Desenho fixo deste arquivo (nunca dado de usuário).
-  icone.innerHTML = '<svg viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><circle cx="9" cy="9.5" r="1.8"/><path d="m4 17 5-4.5 3.5 3 3-2.5 4.5 4"/></svg>';
-  const caixa = el('div', 'previa-vazia', icone,
+  icone.innerHTML =
+    '<svg viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><circle cx="9" cy="9.5" r="1.8"/><path d="m4 17 5-4.5 3.5 3 3-2.5 4.5 4"/></svg>';
+  const caixa = el(
+    'div',
+    'previa-vazia',
+    icone,
     el('p', 'previa-vazia-titulo', 'Nenhum arquivo ainda'),
-    el('p', 'previa-vazia-dica', aoPedirArquivos
-      ? 'Imagens e vídeos aparecem aqui assim que subirem.'
-      : 'Quando a Bea enviar os arquivos, eles aparecem aqui.'));
+    el(
+      'p',
+      'previa-vazia-dica',
+      aoPedirArquivos ? 'Imagens e vídeos aparecem aqui assim que subirem.' : 'Quando a Bea enviar os arquivos, eles aparecem aqui.',
+    ),
+  );
   if (aoPedirArquivos) {
     const enviar = el('button', 'botao-secundario', 'Enviar arquivos');
     enviar.type = 'button';
@@ -648,22 +726,24 @@ export function criarPrevia(alvo, { guias: comGuias = false, aoPedirArquivos = n
   // A vista herda legenda, cliente etc. do estado e guarda a posição do carrossel entre remontagens.
   const vista = Object.create(estado);
   let modo = 'arquivos';
-  let escolhidas = null;     // null = automático (combina com o formato cadastrado); senão, Set de URLs
+  let escolhidas = null; // null = automático (combina com o formato cadastrado); senão, Set de URLs
   let formatoEscolhido = null;
   let formatoAnterior = null;
   let montada = null;
   let chave = '';
 
   const urlDe = (m) => m.arquivo_url;
-  const selecionadas = () => (escolhidas
-    ? estado.midias.filter((m) => escolhidas.has(urlDe(m)))
-    : selecaoInicial(estado.midias, estado.formato));
+  const selecionadas = () =>
+    escolhidas ? estado.midias.filter((m) => escolhidas.has(urlDe(m))) : selecaoInicial(estado.midias, estado.formato);
 
   function desenhar() {
     const sel = selecionadas();
     const possiveis = estado.midias.length ? formatosPossiveis(sel) : [estado.formato];
-    const formato = possiveis.includes(formatoEscolhido) ? formatoEscolhido
-      : possiveis.includes(estado.formato) ? estado.formato : possiveis[0];
+    const formato = possiveis.includes(formatoEscolhido)
+      ? formatoEscolhido
+      : possiveis.includes(estado.formato)
+        ? estado.formato
+        : possiveis[0];
     const naPrevia = modo === 'previa';
 
     vista.formato = formato;
@@ -679,52 +759,75 @@ export function criarPrevia(alvo, { guias: comGuias = false, aoPedirArquivos = n
     botaoGuias.hidden = !comInterface || !comGuias;
 
     formatos.hidden = !naPrevia;
-    formatos.replaceChildren(...possiveis.map((f) => {
-      const b = botao(NOMES_FORMATO[f], 'previa-formato');
-      b.setAttribute('aria-pressed', String(f === formato));
-      b.addEventListener('click', () => { formatoEscolhido = f; desenhar(); });
-      return b;
-    }));
+    formatos.replaceChildren(
+      ...possiveis.map((f) => {
+        const b = botao(NOMES_FORMATO[f], 'previa-formato');
+        b.setAttribute('aria-pressed', String(f === formato));
+        b.addEventListener('click', () => {
+          formatoEscolhido = f;
+          desenhar();
+        });
+        return b;
+      }),
+    );
 
     // Escolher arquivos só faz sentido com mais de um. Sempre fica pelo menos um marcado.
     escolha.hidden = !naPrevia || estado.midias.length < 2;
     const marcadas = new Set(sel.map(urlDe));
     escolha.replaceChildren(
       el('span', 'previa-escolha-titulo', 'Arquivos na prévia'),
-      el('div', 'previa-escolha-lista', estado.midias.map((m, i) => {
-        const b = el('button', 'previa-mini', miniatura(m), el('span', 'previa-mini-numero', String(i + 1)));
-        b.type = 'button';
-        b.setAttribute('aria-pressed', String(marcadas.has(urlDe(m))));
-        b.setAttribute('aria-label', `${m.tipo === 'video' ? 'Vídeo' : 'Imagem'} ${i + 1}`);
-        b.addEventListener('click', () => {
-          const nova = new Set(marcadas);
-          if (nova.has(urlDe(m))) nova.delete(urlDe(m)); else nova.add(urlDe(m));
-          if (!nova.size) return;
-          escolhidas = nova;
-          desenhar();
-        });
-        return b;
-      })));
+      el(
+        'div',
+        'previa-escolha-lista',
+        estado.midias.map((m, i) => {
+          const b = el('button', 'previa-mini', miniatura(m), el('span', 'previa-mini-numero', String(i + 1)));
+          b.type = 'button';
+          b.setAttribute('aria-pressed', String(marcadas.has(urlDe(m))));
+          b.setAttribute('aria-label', `${m.tipo === 'video' ? 'Vídeo' : 'Imagem'} ${i + 1}`);
+          b.addEventListener('click', () => {
+            const nova = new Set(marcadas);
+            if (nova.has(urlDe(m))) nova.delete(urlDe(m));
+            else nova.add(urlDe(m));
+            if (!nova.size) return;
+            escolhidas = nova;
+            desenhar();
+          });
+          return b;
+        }),
+      ),
+    );
 
-    const novaChave = JSON.stringify([modo, formato, estado.data, estado.cliente?.instagram,
-      estado.cliente?.foto_perfil, vista.midias.map((m) => [m.arquivo_url, m.expira_em])]);
+    const novaChave = JSON.stringify([
+      modo,
+      formato,
+      estado.data,
+      estado.cliente?.instagram,
+      estado.cliente?.foto_perfil,
+      vista.midias.map((m) => [m.arquivo_url, m.expira_em]),
+    ]);
     if (novaChave !== chave) {
       chave = novaChave;
       montada?.parar();
       tela.replaceChildren();
       raiz.dataset.formato = naPrevia ? formato : 'arquivos';
       raiz.toggleAttribute('data-vazia', !naPrevia && semArquivos);
-      montada = !naPrevia ? (semArquivos ? montarSemArquivos(tela, aoPedirArquivos) : montarArquivos(vista, tela))
-        : formato === 'reels' ? montarReels(vista, tela)
-        : formato === 'story' ? montarStory(vista, tela)
-        : montarFeed(vista, tela);
+      montada = !naPrevia
+        ? semArquivos
+          ? montarSemArquivos(tela, aoPedirArquivos)
+          : montarArquivos(vista, tela)
+        : formato === 'reels'
+          ? montarReels(vista, tela)
+          : formato === 'story'
+            ? montarStory(vista, tela)
+            : montarFeed(vista, tela);
     }
     montada.atualizarTexto();
     const texto = estado.legenda.trim();
     legendaStory.hidden = !naPrevia || formato !== 'story' || !texto;
     legendaStory.replaceChildren(
       el('p', 'previa-legenda-story-aviso', 'Legenda (o Instagram não mostra legenda no Story)'),
-      el('p', 'previa-legenda-story-texto', textoComTags(texto)));
+      el('p', 'previa-legenda-story-texto', textoComTags(texto)),
+    );
   }
 
   botaoModo.addEventListener('click', () => {

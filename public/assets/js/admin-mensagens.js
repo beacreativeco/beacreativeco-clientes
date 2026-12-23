@@ -8,9 +8,9 @@ import { situacaoNesteAparelho, ativar } from './notificacoes.js';
 import { criarConversa, acompanharTeclado } from './conversa.js';
 
 const $ = (id) => document.getElementById(id);
-let conversas = [];   // linhas de conversas_por_cliente()
-let aberta = null;    // { clienteId, conteudoId, conversa }
-let aberturas = 0;    // trocar de cliente no meio do carregamento: vale a última escolha
+let conversas = []; // linhas de conversas_por_cliente()
+let aberta = null; // { clienteId, conteudoId, conversa }
+let aberturas = 0; // trocar de cliente no meio do carregamento: vale a última escolha
 
 iniciarPagina('admin', async () => {
   $('sair').addEventListener('click', sair);
@@ -45,9 +45,7 @@ async function carregarLista() {
   if (error) throw error;
   conversas = data;
   const naoLidas = data.reduce((soma, c) => soma + c.nao_lidas, 0);
-  $('resumo').textContent = naoLidas === 0
-    ? 'Tudo lido.'
-    : `${naoLidas} ${naoLidas === 1 ? 'mensagem nova' : 'mensagens novas'}.`;
+  $('resumo').textContent = naoLidas === 0 ? 'Tudo lido.' : `${naoLidas} ${naoLidas === 1 ? 'mensagem nova' : 'mensagens novas'}.`;
   desenharLista();
 }
 
@@ -58,30 +56,32 @@ function desenharLista() {
   $('conversas-vazia').textContent = conversas.length ? 'Nenhum cliente com esse nome.' : 'Nenhum cliente cadastrado ainda.';
 
   const modelo = $('modelo-conversa');
-  $('conversas').replaceChildren(...visiveis.map((c) => {
-    const li = modelo.content.firstElementChild.cloneNode(true);
-    const a = li.querySelector('.conversa-item');
-    a.href = `/admin/mensagens/?cliente=${c.cliente_id}`;
-    a.dataset.cliente = c.cliente_id;
-    if (aberta?.clienteId === c.cliente_id) a.setAttribute('aria-current', 'true');
-    a.classList.toggle('tem-novas', c.nao_lidas > 0);
-    preencherFoto(a.querySelector('.conversa-foto'), c.foto_url, c.cliente_nome);
-    a.querySelector('.conversa-nome').textContent = c.cliente_nome;
-    a.querySelector('.conversa-quando').textContent = c.criado_em ? quando(c.criado_em) : '';
-    a.querySelector('.conversa-previa').textContent = previa(c);
-    const badge = a.querySelector('.nao-lidas');
-    badge.hidden = c.nao_lidas === 0;
-    badge.textContent = String(c.nao_lidas);
-    badge.setAttribute('aria-label', `${c.nao_lidas} ${c.nao_lidas === 1 ? 'mensagem não lida' : 'mensagens não lidas'}`);
-    a.addEventListener('click', (e) => {
-      if (e.metaKey || e.ctrlKey || e.shiftKey) return; // abrir em outra aba
-      e.preventDefault();
-      if (aberta?.clienteId === c.cliente_id && !aberta.conteudoId) return;
-      history.pushState({ daLista: true }, '', a.href);
-      abrir(c.cliente_id);
-    });
-    return li;
-  }));
+  $('conversas').replaceChildren(
+    ...visiveis.map((c) => {
+      const li = modelo.content.firstElementChild.cloneNode(true);
+      const a = li.querySelector('.conversa-item');
+      a.href = `/admin/mensagens/?cliente=${c.cliente_id}`;
+      a.dataset.cliente = c.cliente_id;
+      if (aberta?.clienteId === c.cliente_id) a.setAttribute('aria-current', 'true');
+      a.classList.toggle('tem-novas', c.nao_lidas > 0);
+      preencherFoto(a.querySelector('.conversa-foto'), c.foto_url, c.cliente_nome);
+      a.querySelector('.conversa-nome').textContent = c.cliente_nome;
+      a.querySelector('.conversa-quando').textContent = c.criado_em ? quando(c.criado_em) : '';
+      a.querySelector('.conversa-previa').textContent = previa(c);
+      const badge = a.querySelector('.nao-lidas');
+      badge.hidden = c.nao_lidas === 0;
+      badge.textContent = String(c.nao_lidas);
+      badge.setAttribute('aria-label', `${c.nao_lidas} ${c.nao_lidas === 1 ? 'mensagem não lida' : 'mensagens não lidas'}`);
+      a.addEventListener('click', (e) => {
+        if (e.metaKey || e.ctrlKey || e.shiftKey) return; // abrir em outra aba
+        e.preventDefault();
+        if (aberta?.clienteId === c.cliente_id && !aberta.conteudoId) return;
+        history.pushState({ daLista: true }, '', a.href);
+        abrir(c.cliente_id);
+      });
+      return li;
+    }),
+  );
 }
 
 function previa(c) {
@@ -89,7 +89,7 @@ function previa(c) {
   const voce = c.autor === 'bea' ? 'Você: ' : '';
   if (c.apagada) return `${voce}Mensagem apagada`;
   if (c.tipo === 'aprovacao') return `✦ Aprovou${c.conteudo_titulo ? ` “${c.conteudo_titulo}”` : ''}`;
-  const corpo = c.tipo === 'audio' ? 'Áudio' : c.tipo === 'referencia' ? `Imagem${c.texto ? `: ${c.texto}` : ''}` : c.texto ?? '';
+  const corpo = c.tipo === 'audio' ? 'Áudio' : c.tipo === 'referencia' ? `Imagem${c.texto ? `: ${c.texto}` : ''}` : (c.texto ?? '');
   return c.pedido_ajuste ? `Pediu ajuste: ${corpo}` : `${voce}${corpo}`;
 }
 
@@ -163,7 +163,14 @@ const normalizar = (t) => (t ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toL
 
 // Foto (ou logo) do cliente; sem foto, ou se ela não abrir, as iniciais.
 function preencherFoto(caixa, url, nome) {
-  const iniciais = (nome ?? '').split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0]).join('').toUpperCase() || '✦';
+  const iniciais =
+    (nome ?? '')
+      .split(/\s+/)
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((p) => p[0])
+      .join('')
+      .toUpperCase() || '✦';
   caixa.replaceChildren(iniciais);
   caixa.setAttribute('aria-hidden', 'true');
   if (!url) return;

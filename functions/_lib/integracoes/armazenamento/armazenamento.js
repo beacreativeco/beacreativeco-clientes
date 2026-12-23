@@ -35,7 +35,8 @@ export async function organizarArquivos(env, conteudoId) {
     }
     const nova = chaveNaPasta(chave, pasta);
     await env.MIDIAS.put(nova, objeto.body, {
-      httpMetadata: objeto.httpMetadata, customMetadata: objeto.customMetadata,
+      httpMetadata: objeto.httpMetadata,
+      customMetadata: objeto.customMetadata,
     });
     antigas.push(chave);
     return { url: urlDaChave(nova), tamanho: objeto.size };
@@ -46,7 +47,8 @@ export async function organizarArquivos(env, conteudoId) {
     const [arquivo, otimizado] = [await mover(m.arquivo_url), await mover(m.otimizado_url)];
     if (!arquivo && !otimizado) continue;
     await rest(env, `midias?id=eq.${m.id}`, {
-      metodo: 'PATCH', retornar: false,
+      metodo: 'PATCH',
+      retornar: false,
       corpo: {
         ...(arquivo && { arquivo_url: arquivo.url }),
         ...(otimizado && { otimizado_url: otimizado.url }),
@@ -63,7 +65,8 @@ export async function organizarArquivos(env, conteudoId) {
     if (!arquivo && m.arquivo_mb == null) tamanho = (await env.MIDIAS.head(chaveDaUrl(m.arquivo_url)))?.size;
     if (!arquivo && tamanho == null) continue;
     await rest(env, `mensagens?id=eq.${m.id}`, {
-      metodo: 'PATCH', retornar: false,
+      metodo: 'PATCH',
+      retornar: false,
       corpo: {
         ...(arquivo && { arquivo_url: arquivo.url, arquivo_expira_em: expira }),
         ...(m.arquivo_mb == null && tamanho != null && { arquivo_mb: Math.round((tamanho / 1024 / 1024) * 100) / 100 }),

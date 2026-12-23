@@ -46,7 +46,7 @@ export async function entrar(email, senha) {
     throw new Error(
       error.message === 'Invalid login credentials'
         ? 'E-mail ou senha incorretos.'
-        : 'Não foi possível entrar agora. Tente de novo em instantes.'
+        : 'Não foi possível entrar agora. Tente de novo em instantes.',
     );
   }
 
@@ -109,7 +109,9 @@ export async function sair() {
  * @param {'admin'|'cliente'} area
  */
 export async function protegerPagina(area) {
-  const { data: { session } } = await supabase.auth.getSession();
+  const {
+    data: { session },
+  } = await supabase.auth.getSession();
   if (!session) {
     window.location.replace(ROTAS.login);
     return null;
@@ -143,7 +145,7 @@ export async function definirSenha(novaSenha) {
     throw new Error(
       error.code === 'weak_password'
         ? 'Senha fraca. Use pelo menos 8 caracteres.'
-        : 'Não foi possível salvar a senha. O link pode ter expirado.'
+        : 'Não foi possível salvar a senha. O link pode ter expirado.',
     );
   }
   return data.user;

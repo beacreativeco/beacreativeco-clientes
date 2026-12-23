@@ -98,38 +98,63 @@ function montarJanela() {
   const fechar = el('button', 'botao-secundario sobre-fechar', 'Fechar');
   fechar.type = 'button';
 
-  janela = el('dialog', 'sobre',
+  janela = el(
+    'dialog',
+    'sobre',
     el('div', 'sobre-marca', monograma, el('div', null, titulo, versao, botaoNovidades)),
     novidades,
     el('p', 'sobre-descricao', 'Sistema de aprovação de conteúdo da BeaCreative.'),
-    el('dl', 'sobre-lista',
-      el('div', 'sobre-bloco',
+    el(
+      'dl',
+      'sobre-lista',
+      el(
+        'div',
+        'sobre-bloco',
         el('dt', null, 'Desenvolvido por'),
-        el('dd', 'sobre-dev', logoDev, el('span', null, el('strong', null, DESENVOLVIMENTO.nome), portfolio))),
-      el('div', 'sobre-bloco',
-        el('dt', null, 'Responsável pela manutenção'),
-        el('dd', null, el('strong', null, MANUTENCAO.nome), email))),
-    fechar);
+        el('dd', 'sobre-dev', logoDev, el('span', null, el('strong', null, DESENVOLVIMENTO.nome), portfolio)),
+      ),
+      el('div', 'sobre-bloco', el('dt', null, 'Responsável pela manutenção'), el('dd', null, el('strong', null, MANUTENCAO.nome), email)),
+    ),
+    fechar,
+  );
   janela.setAttribute('aria-labelledby', titulo.id);
   fechar.addEventListener('click', () => janela.close());
   // Toque fora da janela (no fundo escurecido) fecha.
-  janela.addEventListener('click', (e) => { if (e.target === janela) janela.close(); });
+  janela.addEventListener('click', (e) => {
+    if (e.target === janela) janela.close();
+  });
   janela.addEventListener('close', () => {
     novidades.hidden = true;
     botaoNovidades.setAttribute('aria-expanded', 'false');
   });
   document.body.append(janela);
 
-  carregarVersoes().then((lista) => {
-    versao.textContent = `Versão ${lista[0]?.versao ?? '—'}`;
-    novidades.replaceChildren(...lista.map((v) => el('div', 'sobre-versao-item',
-      el('h3', null, `Versão ${v.versao} · ${v.data}`),
-      v.secoes.map((s) => [el('h4', null, s.titulo), el('ul', null, s.itens.map((i) => el('li', null, i)))]))));
-  }).catch((err) => {
-    console.error(err);
-    versao.textContent = 'Versão indisponível agora';
-    botaoNovidades.hidden = true;
-  });
+  carregarVersoes()
+    .then((lista) => {
+      versao.textContent = `Versão ${lista[0]?.versao ?? '—'}`;
+      novidades.replaceChildren(
+        ...lista.map((v) =>
+          el(
+            'div',
+            'sobre-versao-item',
+            el('h3', null, `Versão ${v.versao} · ${v.data}`),
+            v.secoes.map((s) => [
+              el('h4', null, s.titulo),
+              el(
+                'ul',
+                null,
+                s.itens.map((i) => el('li', null, i)),
+              ),
+            ]),
+          ),
+        ),
+      );
+    })
+    .catch((err) => {
+      console.error(err);
+      versao.textContent = 'Versão indisponível agora';
+      botaoNovidades.hidden = true;
+    });
 }
 
 export function abrirSobre() {

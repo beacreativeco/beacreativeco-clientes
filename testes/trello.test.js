@@ -10,7 +10,11 @@ const OUTUBRO = new Date(2026, 9, 1);
 
 test('título no padrão combinado', () => {
   assert.deepEqual(lerTitulo('05 · ter 13/10 · Reels · O verão da pele começa agora', OUTUBRO), {
-    data: '2026-10-13', formato: 'reels', titulo: 'O verão da pele começa agora', avisos: [], entrega: true,
+    data: '2026-10-13',
+    formato: 'reels',
+    titulo: 'O verão da pele começa agora',
+    avisos: [],
+    entrega: true,
   });
   const c = lerTitulo('carrossel 3 | 13/10/25 | Dicas de cuidado', OUTUBRO);
   assert.equal(c.data, '2025-10-13');
@@ -50,8 +54,10 @@ test('webhook: só aceita a assinatura do Trello para este corpo e este endereç
   // Segredo sorteado a cada execução: nenhum valor fixo no código (o hook de segredos barra).
   const env = { TRELLO_API_SECRET: randomUUID(), SITE_URL: 'https://clientes.beacreativeco.com.br/' };
   const corpo = JSON.stringify({ action: { type: 'updateCard', data: { card: { name: 'Coleção de verão ✦' } } } });
-  const assinar = (texto) => createHmac('sha1', env.TRELLO_API_SECRET)
-    .update(texto + 'https://clientes.beacreativeco.com.br/api/trello/webhook').digest('base64');
+  const assinar = (texto) =>
+    createHmac('sha1', env.TRELLO_API_SECRET)
+      .update(texto + 'https://clientes.beacreativeco.com.br/api/trello/webhook')
+      .digest('base64');
 
   assert.equal(await assinaturaValida(env, corpo, assinar(corpo)), true);
   assert.equal(await assinaturaValida(env, `${corpo} `, assinar(corpo)), false);

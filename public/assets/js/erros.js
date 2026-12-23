@@ -66,4 +66,7 @@ async function iniciar() {
   document.head.append(script);
 }
 
-if (globalThis.document) iniciar().catch(() => { /* sem Sentry, o site segue igual */ });
+if (globalThis.document)
+  iniciar().catch(() => {
+    /* sem Sentry, o site segue igual */
+  });

@@ -34,28 +34,29 @@ self.addEventListener('push', (event) => {
     aviso = { corpo: event.data?.text() };
   }
   const url = caminhoSeguro(aviso.url);
-  event.waitUntil((async () => {
-    const janelas = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
-    const destino = new URL(url, self.location.origin);
-    const naTela = janelas.some((j) => {
-      const aqui = new URL(j.url);
-      return j.focused && j.visibilityState === 'visible'
-        && aqui.pathname === destino.pathname && aqui.search === destino.search;
-    });
-    // No Safari (iPhone e Mac) todo push tem que virar aviso: o WebKit cancela a inscrição
-    // de quem recebe push "silencioso". Lá o aviso sai mesmo com a tela aberta.
-    const ua = self.navigator.userAgent;
-    const safari = /Safari/.test(ua) && !/Chrome|Chromium|Edg|Android/.test(ua);
-    if (naTela && aviso.tag !== 'teste' && !safari) return;
-    await self.registration.showNotification(aviso.titulo || 'BeaCreative', {
-      body: aviso.corpo || '',
-      icon: '/android-chrome-192x192.png',
-      badge: '/badge-96x96.png',
-      tag: aviso.tag || undefined,
-      renotify: Boolean(aviso.tag),
-      data: { url },
-    });
-  })());
+  event.waitUntil(
+    (async () => {
+      const janelas = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+      const destino = new URL(url, self.location.origin);
+      const naTela = janelas.some((j) => {
+        const aqui = new URL(j.url);
+        return j.focused && j.visibilityState === 'visible' && aqui.pathname === destino.pathname && aqui.search === destino.search;
+      });
+      // No Safari (iPhone e Mac) todo push tem que virar aviso: o WebKit cancela a inscrição
+      // de quem recebe push "silencioso". Lá o aviso sai mesmo com a tela aberta.
+      const ua = self.navigator.userAgent;
+      const safari = /Safari/.test(ua) && !/Chrome|Chromium|Edg|Android/.test(ua);
+      if (naTela && aviso.tag !== 'teste' && !safari) return;
+      await self.registration.showNotification(aviso.titulo || 'BeaCreative', {
+        body: aviso.corpo || '',
+        icon: '/android-chrome-192x192.png',
+        badge: '/badge-96x96.png',
+        tag: aviso.tag || undefined,
+        renotify: Boolean(aviso.tag),
+        data: { url },
+      });
+    })(),
+  );
 });
 
 // Tocar no aviso: usa uma janela do sistema que já esteja aberta (indo para a tela certa)
@@ -63,21 +64,28 @@ self.addEventListener('push', (event) => {
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
   const url = new URL(caminhoSeguro(event.notification.data?.url), self.location.origin).href;
-  event.waitUntil((async () => {
-    const janelas = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
-    const janela = janelas.find((j) => new URL(j.url).origin === self.location.origin);
-    if (janela) {
-      await janela.focus();
-      if (janela.url !== url) await janela.navigate(url).catch(() => self.clients.openWindow(url));
-      return;
-    }
-    await self.clients.openWindow(url);
-  })());
+  event.waitUntil(
+    (async () => {
+      const janelas = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+      const janela = janelas.find((j) => new URL(j.url).origin === self.location.origin);
+      if (janela) {
+        await janela.focus();
+        if (janela.url !== url) await janela.navigate(url).catch(() => self.clients.openWindow(url));
+        return;
+      }
+      await self.clients.openWindow(url);
+    })(),
+  );
 });
 
 self.addEventListener('fetch', (event) => {
   if (event.request.mode !== 'navigate') return;
-  event.respondWith(fetch(event.request).catch(() => new Response(SEM_INTERNET, {
-    headers: { 'Content-Type': 'text/html; charset=utf-8' },
-  })));
+  event.respondWith(
+    fetch(event.request).catch(
+      () =>
+        new Response(SEM_INTERNET, {
+          headers: { 'Content-Type': 'text/html; charset=utf-8' },
+        }),
+    ),
+  );
 });

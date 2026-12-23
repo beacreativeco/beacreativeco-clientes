@@ -3,9 +3,18 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  CHAVE, CHAVE_CONVERSA, CHAVE_CONVERSA_CLIENTE, CHAVE_PERFIL,
-  conteudoDaChave, pastaDaChave, pastaDoConteudo, chaveNaPasta, expiraEm,
-  tipoDaChave, urlDaChave, chaveDaUrl,
+  CHAVE,
+  CHAVE_CONVERSA,
+  CHAVE_CONVERSA_CLIENTE,
+  CHAVE_PERFIL,
+  conteudoDaChave,
+  pastaDaChave,
+  pastaDoConteudo,
+  chaveNaPasta,
+  expiraEm,
+  tipoDaChave,
+  urlDaChave,
+  chaveDaUrl,
 } from '../functions/_lib/integracoes/armazenamento/midias.js';
 
 const A = '0b6f1f3e-5c2d-4a7b-9e8f-1a2b3c4d5e6f';
@@ -23,11 +32,23 @@ test('chave de mídia: com e sem pasta', () => {
 
 test('nenhuma regra aceita sair da pasta ou chave montada à mão', () => {
   const tentativas = [
-    `../${A}/${B}.jpg`, `trabalho/../${A}/${B}.jpg`, `${A}/../${B}.jpg`, `/${A}/${B}.jpg`,
-    `conversa/${A}/../${B}.jpg`, `perfil/../${B}.jpg`, `${A}/${B}.jpg/`, `${A}/${B}.jpg?x=1`,
-    `${A.toUpperCase()}/${B}.jpg`, `trabalho//${A}/${B}.jpg`, '',
+    `../${A}/${B}.jpg`,
+    `trabalho/../${A}/${B}.jpg`,
+    `${A}/../${B}.jpg`,
+    `/${A}/${B}.jpg`,
+    `conversa/${A}/../${B}.jpg`,
+    `perfil/../${B}.jpg`,
+    `${A}/${B}.jpg/`,
+    `${A}/${B}.jpg?x=1`,
+    `${A.toUpperCase()}/${B}.jpg`,
+    `trabalho//${A}/${B}.jpg`,
+    '',
   ];
-  for (const chave of tentativas) assert.ok(TODAS.every((r) => !r.test(chave)), chave);
+  for (const chave of tentativas)
+    assert.ok(
+      TODAS.every((r) => !r.test(chave)),
+      chave,
+    );
 });
 
 test('conversa: do conteúdo, do cliente e foto de perfil', () => {

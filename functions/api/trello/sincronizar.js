@@ -17,8 +17,10 @@ export async function onRequestPost({ request, env }) {
   const so = corpo?.cliente_id;
   if (so && !UUID.test(so)) return responder(400, 'Cliente inválido.');
 
-  const clientes = await rest(env,
-    `clientes?select=id,nome,trello_board_id&trello_board_id=not.is.null${so ? `&id=eq.${so}` : ''}&order=nome`);
+  const clientes = await rest(
+    env,
+    `clientes?select=id,nome,trello_board_id&trello_board_id=not.is.null${so ? `&id=eq.${so}` : ''}&order=nome`,
+  );
 
   const resultado = [];
   for (const cliente of clientes ?? []) {

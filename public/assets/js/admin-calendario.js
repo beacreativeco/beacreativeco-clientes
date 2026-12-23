@@ -28,11 +28,11 @@ function el(tag, classe, ...filhos) {
   return n;
 }
 
-let clientes = [];          // [{ id, nome, cor }]
+let clientes = []; // [{ id, nome, cor }]
 let porId = new Map();
-let mes;                    // Date no dia 1 do mês aberto
-let entregas = [];          // conteúdos com data na grade do mês
-let filtro = null;          // id do cliente escolhido no resumo, ou null (todos)
+let mes; // Date no dia 1 do mês aberto
+let entregas = []; // conteúdos com data na grade do mês
+let filtro = null; // id do cliente escolhido no resumo, ou null (todos)
 
 // "2026-10" (da URL) ou o mês de hoje.
 function mesInicial() {
@@ -86,8 +86,11 @@ iniciarPagina('admin', async () => {
     desenhar();
   });
 
-  const { data, error } = await supabase.from('clientes')
-    .select('id, nome, trello_board_id, trello_sincronizado_em').is('arquivado_em', null).order('nome');
+  const { data, error } = await supabase
+    .from('clientes')
+    .select('id, nome, trello_board_id, trello_sincronizado_em')
+    .is('arquivado_em', null)
+    .order('nome');
   if (error) throw error;
   clientes = darCores(data);
   porId = new Map(clientes.map((c) => [c.id, c]));
@@ -99,7 +102,11 @@ iniciarPagina('admin', async () => {
   // Algum cliente ligado a um quadro: mostra o Trello e já sincroniza (sem travar a página).
   if (clientes.some((c) => c.trello_board_id)) {
     $('trello').hidden = false;
-    const ultima = clientes.map((c) => c.trello_sincronizado_em).filter(Boolean).sort().at(-1);
+    const ultima = clientes
+      .map((c) => c.trello_sincronizado_em)
+      .filter(Boolean)
+      .sort()
+      .at(-1);
     mostrarStatus(ultima ? `Trello atualizado ${quando(ultima)}.` : 'Ainda não sincronizado com o Trello.');
     $('sincronizar').addEventListener('click', () => sincronizar(true));
     setTimeout(() => sincronizar(false), 0);
@@ -145,9 +152,11 @@ async function sincronizar(pedidoPelaBea) {
     const falhas = resultado.filter((r) => r.erro);
     if (falhas.length) avisar(`Não deu para ler o Trello de ${falhas.map((r) => r.cliente).join(', ')}.`, 'erro');
     else if (pedidoPelaBea || novos || mudados) {
-      avisar(novos || mudados
-        ? `Do Trello: ${novos} ${novos === 1 ? 'entrega nova' : 'entregas novas'} e ${mudados} ${mudados === 1 ? 'atualizada' : 'atualizadas'}.`
-        : 'Tudo igual ao Trello.');
+      avisar(
+        novos || mudados
+          ? `Do Trello: ${novos} ${novos === 1 ? 'entrega nova' : 'entregas novas'} e ${mudados} ${mudados === 1 ? 'atualizada' : 'atualizadas'}.`
+          : 'Tudo igual ao Trello.',
+      );
     }
   } catch (err) {
     console.error(err);
@@ -166,8 +175,10 @@ function mostrarAvisos(resultado) {
   const itens = [];
   for (const r of resultado) {
     if (r.erro) itens.push(`${r.cliente}: ${r.erro}`);
-    for (const t of r.saiuDoTrello ?? []) itens.push(`${r.cliente}: "${t}" saiu das listas de entregas do Trello, mas continua aqui (já tem conteúdo ou foi enviado).`);
-    for (const c of r.ignorados ?? []) itens.push(`${r.cliente}: o cartão "${c.nome}" não tem data nem formato no título, então não virou entrega.`);
+    for (const t of r.saiuDoTrello ?? [])
+      itens.push(`${r.cliente}: "${t}" saiu das listas de entregas do Trello, mas continua aqui (já tem conteúdo ou foi enviado).`);
+    for (const c of r.ignorados ?? [])
+      itens.push(`${r.cliente}: o cartão "${c.nome}" não tem data nem formato no título, então não virou entrega.`);
   }
   const avisos = $('trello-avisos');
   avisos.hidden = itens.length === 0;
@@ -190,18 +201,23 @@ async function irPara(passo) {
 
 async function carregarMes() {
   const { inicio, fim } = limitesDaGrade(mes);
-  const { data, error } = await supabase.from('conteudos')
+  const { data, error } = await supabase
+    .from('conteudos')
     .select(`id, cliente_id, titulo, formato, status, data_prevista, ${INTERNOS}`)
-    .gte('data_prevista', iso(inicio)).lte('data_prevista', iso(fim))
-    .order('data_prevista').order('criado_em');
+    .gte('data_prevista', iso(inicio))
+    .lte('data_prevista', iso(fim))
+    .order('data_prevista')
+    .order('criado_em');
   if (error) throw error;
   entregas = data;
 }
 
 async function carregarSemData() {
-  const { data, error } = await supabase.from('conteudos')
+  const { data, error } = await supabase
+    .from('conteudos')
     .select(`id, cliente_id, titulo, formato, status, data_prevista, ${INTERNOS}`)
-    .is('data_prevista', null).order('criado_em');
+    .is('data_prevista', null)
+    .order('criado_em');
   if (error) throw error;
   const secao = $('sem-data');
   secao.hidden = data.length === 0;
@@ -229,27 +245,38 @@ function desenharResumo(doMes) {
   const postadas = doMes.filter(postado).length;
   const mesCurto = mes.toLocaleDateString('pt-BR', { month: 'long' });
   $('resumo-total').textContent = doMes.length
-    ? [`${doMes.length} ${doMes.length === 1 ? 'entrega' : 'entregas'} em ${mesCurto}`,
-      `${aprovadas} ${aprovadas === 1 ? 'aprovada' : 'aprovadas'}`,
-      postadas ? `${postadas} já ${postadas === 1 ? 'postada' : 'postadas'} no Trello` : null].filter(Boolean).join(' · ')
+    ? [
+        `${doMes.length} ${doMes.length === 1 ? 'entrega' : 'entregas'} em ${mesCurto}`,
+        `${aprovadas} ${aprovadas === 1 ? 'aprovada' : 'aprovadas'}`,
+        postadas ? `${postadas} já ${postadas === 1 ? 'postada' : 'postadas'} no Trello` : null,
+      ]
+        .filter(Boolean)
+        .join(' · ')
     : `Nenhuma entrega em ${mesCurto}.`;
 
-  $('resumo-clientes').replaceChildren(...clientes.map((c) => {
-    const dele = doMes.filter((e) => e.cliente_id === c.id);
-    const ok = dele.filter((e) => e.status === 'aprovado').length;
-    const botao = el('button', 'cal-cliente',
-      el('span', 'cal-cor'),
-      el('span', 'cal-cliente-nome', c.nome),
-      el('span', 'cal-cliente-total', String(dele.length)),
-      el('span', 'cal-cliente-ok', ok ? `${ok} ✦` : ''));
-    botao.type = 'button';
-    botao.dataset.cliente = c.id;
-    botao.style.setProperty('--cor', c.cor);
-    botao.setAttribute('aria-pressed', String(filtro === c.id));
-    botao.setAttribute('aria-label',
-      `${c.nome}: ${dele.length} ${dele.length === 1 ? 'entrega' : 'entregas'}, ${ok} ${ok === 1 ? 'aprovada' : 'aprovadas'}. ${filtro === c.id ? 'Mostrando só este cliente.' : 'Mostrar só este cliente.'}`);
-    return el('li', null, botao);
-  }));
+  $('resumo-clientes').replaceChildren(
+    ...clientes.map((c) => {
+      const dele = doMes.filter((e) => e.cliente_id === c.id);
+      const ok = dele.filter((e) => e.status === 'aprovado').length;
+      const botao = el(
+        'button',
+        'cal-cliente',
+        el('span', 'cal-cor'),
+        el('span', 'cal-cliente-nome', c.nome),
+        el('span', 'cal-cliente-total', String(dele.length)),
+        el('span', 'cal-cliente-ok', ok ? `${ok} ✦` : ''),
+      );
+      botao.type = 'button';
+      botao.dataset.cliente = c.id;
+      botao.style.setProperty('--cor', c.cor);
+      botao.setAttribute('aria-pressed', String(filtro === c.id));
+      botao.setAttribute(
+        'aria-label',
+        `${c.nome}: ${dele.length} ${dele.length === 1 ? 'entrega' : 'entregas'}, ${ok} ${ok === 1 ? 'aprovada' : 'aprovadas'}. ${filtro === c.id ? 'Mostrando só este cliente.' : 'Mostrar só este cliente.'}`,
+      );
+      return el('li', null, botao);
+    }),
+  );
 }
 
 function desenharGrade(visiveis) {
@@ -257,11 +284,15 @@ function desenharGrade(visiveis) {
   const hoje = new Date();
   const porDia = agruparPorDia(visiveis);
 
-  const cabecalho = el('div', 'cal-semana cal-cabecalho', DIAS_DA_SEMANA.map((d) => {
-    const n = el('span', null, d);
-    n.setAttribute('role', 'columnheader');
-    return n;
-  }));
+  const cabecalho = el(
+    'div',
+    'cal-semana cal-cabecalho',
+    DIAS_DA_SEMANA.map((d) => {
+      const n = el('span', null, d);
+      n.setAttribute('role', 'columnheader');
+      return n;
+    }),
+  );
   cabecalho.setAttribute('role', 'row');
 
   const semanas = [];
@@ -273,9 +304,18 @@ function desenharGrade(visiveis) {
     }
     const dia = new Date(d);
     const doDia = porDia.get(iso(dia)) ?? [];
-    const celula = el('div', 'cal-dia',
+    const celula = el(
+      'div',
+      'cal-dia',
       el('span', 'cal-numero', String(dia.getDate())),
-      doDia.length ? el('ul', 'cal-itens', doDia.map((c) => el('li', null, itemDaGrade(c)))) : null);
+      doDia.length
+        ? el(
+            'ul',
+            'cal-itens',
+            doDia.map((c) => el('li', null, itemDaGrade(c))),
+          )
+        : null,
+    );
     celula.setAttribute('role', 'cell');
     if (dia.getMonth() !== mes.getMonth()) celula.classList.add('fora-do-mes');
     if (mesmoDia(dia, hoje)) {
@@ -291,9 +331,12 @@ function desenharGrade(visiveis) {
 function itemDaGrade(c) {
   const cliente = porId.get(c.cliente_id);
   const etapaAtual = etapa(c);
-  const a = el('a', `cal-item situacao-${postado(c) ? 'postado' : c.status}`,
+  const a = el(
+    'a',
+    `cal-item situacao-${postado(c) ? 'postado' : c.status}`,
     el('span', 'cal-item-titulo', c.titulo),
-    etapaAtual ? el('span', 'cal-item-etapa', etapaAtual) : null);
+    etapaAtual ? el('span', 'cal-item-etapa', etapaAtual) : null,
+  );
   a.href = `/admin/conteudo/?id=${c.id}`;
   a.style.setProperty('--cor', cliente?.cor ?? 'var(--espresso)');
   const partes = [cliente?.nome, FORMATOS[c.formato], SITUACOES[c.status].texto, etapaAtual && `Trello: ${etapaAtual}`].filter(Boolean);
@@ -306,14 +349,19 @@ function itemDaGrade(c) {
 function itemDaLista(c) {
   const cliente = porId.get(c.cliente_id);
   const situacao = SITUACOES[c.status];
-  const a = el('a', `cal-linha situacao-${postado(c) ? 'postado' : c.status}`,
+  const a = el(
+    'a',
+    `cal-linha situacao-${postado(c) ? 'postado' : c.status}`,
     el('span', 'cal-cor'),
-    el('span', 'cal-linha-info',
+    el(
+      'span',
+      'cal-linha-info',
       el('span', 'cal-linha-titulo', c.titulo),
       el('span', 'cal-linha-meta', [cliente?.nome, FORMATOS[c.formato], etapa(c)].filter(Boolean).join(' · ')),
-      c.conteudos_internos?.trello_aviso && !c.data_prevista
-        ? el('span', 'cal-linha-aviso', c.conteudos_internos.trello_aviso) : null),
-    el('span', `situacao ${postado(c) ? 'postado' : situacao.classe}`, postado(c) ? 'Postado' : situacao.texto));
+      c.conteudos_internos?.trello_aviso && !c.data_prevista ? el('span', 'cal-linha-aviso', c.conteudos_internos.trello_aviso) : null,
+    ),
+    el('span', `situacao ${postado(c) ? 'postado' : situacao.classe}`, postado(c) ? 'Postado' : situacao.texto),
+  );
   a.href = `/admin/conteudo/?id=${c.id}`;
   a.style.setProperty('--cor', cliente?.cor ?? 'var(--espresso)');
   return el('li', null, a);
@@ -322,11 +370,13 @@ function itemDaLista(c) {
 function desenharLista(doMes) {
   const hoje = new Date();
   const porDia = agruparPorDia(doMes);
-  $('lista-dias').replaceChildren(...[...porDia].map(([dia, itens]) => {
-    const data = lerData(dia);
-    const texto = data.toLocaleDateString('pt-BR', { weekday: 'short', day: 'numeric', month: 'short' }).replaceAll('.', '');
-    const rotulo = texto.charAt(0).toUpperCase() + texto.slice(1); // "Dom, 4 de out"
-    const titulo = el('h2', 'cal-dia-titulo', mesmoDia(data, hoje) ? `Hoje, ${texto}` : rotulo);
-    return el('li', mesmoDia(data, hoje) ? 'hoje' : null, titulo, el('ul', 'cal-itens', itens.map(itemDaLista)));
-  }));
+  $('lista-dias').replaceChildren(
+    ...[...porDia].map(([dia, itens]) => {
+      const data = lerData(dia);
+      const texto = data.toLocaleDateString('pt-BR', { weekday: 'short', day: 'numeric', month: 'short' }).replaceAll('.', '');
+      const rotulo = texto.charAt(0).toUpperCase() + texto.slice(1); // "Dom, 4 de out"
+      const titulo = el('h2', 'cal-dia-titulo', mesmoDia(data, hoje) ? `Hoje, ${texto}` : rotulo);
+      return el('li', mesmoDia(data, hoje) ? 'hoje' : null, titulo, el('ul', 'cal-itens', itens.map(itemDaLista)));
+    }),
+  );
 }

@@ -28,10 +28,32 @@ async function inscricaoAtual() {
 // "Chrome no Android", "Safari no iPhone"… para a lista de aparelhos.
 function nomeDoAparelho() {
   const ua = navigator.userAgent;
-  const sistema = /iPhone/.test(ua) ? 'iPhone' : /iPad/.test(ua) || (ehIos() && /Mac/.test(ua)) ? 'iPad'
-    : /Android/.test(ua) ? 'Android' : /Windows/.test(ua) ? 'Windows' : /Mac/.test(ua) ? 'Mac' : /Linux/.test(ua) ? 'Linux' : 'computador';
-  const navegador = /Edg\//.test(ua) ? 'Edge' : /OPR\//.test(ua) ? 'Opera' : /SamsungBrowser/.test(ua) ? 'Samsung Internet'
-    : /Firefox|FxiOS/.test(ua) ? 'Firefox' : /Chrome|CriOS/.test(ua) ? 'Chrome' : /Safari/.test(ua) ? 'Safari' : 'Navegador';
+  const sistema = /iPhone/.test(ua)
+    ? 'iPhone'
+    : /iPad/.test(ua) || (ehIos() && /Mac/.test(ua))
+      ? 'iPad'
+      : /Android/.test(ua)
+        ? 'Android'
+        : /Windows/.test(ua)
+          ? 'Windows'
+          : /Mac/.test(ua)
+            ? 'Mac'
+            : /Linux/.test(ua)
+              ? 'Linux'
+              : 'computador';
+  const navegador = /Edg\//.test(ua)
+    ? 'Edge'
+    : /OPR\//.test(ua)
+      ? 'Opera'
+      : /SamsungBrowser/.test(ua)
+        ? 'Samsung Internet'
+        : /Firefox|FxiOS/.test(ua)
+          ? 'Firefox'
+          : /Chrome|CriOS/.test(ua)
+            ? 'Chrome'
+            : /Safari/.test(ua)
+              ? 'Safari'
+              : 'Navegador';
   return `${jaInstalado() ? 'App' : navegador} no ${sistema}`;
 }
 
@@ -43,7 +65,10 @@ const chaveDoServidor = () => {
 async function registrar(inscricao) {
   const { keys } = inscricao.toJSON();
   const { error } = await supabase.rpc('registrar_aparelho', {
-    p_endpoint: inscricao.endpoint, p_p256dh: keys.p256dh, p_auth: keys.auth, p_nome: nomeDoAparelho(),
+    p_endpoint: inscricao.endpoint,
+    p_p256dh: keys.p256dh,
+    p_auth: keys.auth,
+    p_nome: nomeDoAparelho(),
   });
   if (error) throw error;
 }
@@ -53,14 +78,20 @@ export async function ativar() {
   if (!suportaPush()) throw Object.assign(new Error('Este navegador não recebe notificações.'), { code: 'P0001' });
   const permissao = await Notification.requestPermission();
   if (permissao !== 'granted') {
-    throw Object.assign(new Error(permissao === 'denied'
-      ? 'As notificações foram bloqueadas. Para liberar, use o cadeado ao lado do endereço do site (no app instalado, os ajustes do aparelho).'
-      : 'As notificações não foram ativadas.'), { code: 'P0001' });
+    throw Object.assign(
+      new Error(
+        permissao === 'denied'
+          ? 'As notificações foram bloqueadas. Para liberar, use o cadeado ao lado do endereço do site (no app instalado, os ajustes do aparelho).'
+          : 'As notificações não foram ativadas.',
+      ),
+      { code: 'P0001' },
+    );
   }
   await navigator.serviceWorker.register('/sw.js');
   const registro = await navigator.serviceWorker.ready;
-  const inscricao = await registro.pushManager.getSubscription()
-    ?? await registro.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: chaveDoServidor() });
+  const inscricao =
+    (await registro.pushManager.getSubscription()) ??
+    (await registro.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: chaveDoServidor() }));
   await registrar(inscricao);
   window.dispatchEvent(new CustomEvent('notificacoes-mudaram'));
 }
@@ -97,8 +128,9 @@ export async function esquecerEsteAparelho() {
 
 // A mensagem do servidor já vem pronta para a pessoa ler (ex.: nenhum aparelho ativado).
 export const enviarTeste = () =>
-  chamarServidor(`/api/push/teste?voltar=${encodeURIComponent(location.pathname)}`, { metodo: 'POST' })
-    .catch((err) => { throw Object.assign(err, { code: 'P0001' }); });
+  chamarServidor(`/api/push/teste?voltar=${encodeURIComponent(location.pathname)}`, { metodo: 'POST' }).catch((err) => {
+    throw Object.assign(err, { code: 'P0001' });
+  });
 
 // ---------------------------------------------------------------- seção do perfil
 
@@ -118,9 +150,12 @@ function botao(texto, classe = 'botao-secundario') {
 const TEXTOS = {
   ativo: 'Ativadas neste aparelho. Os avisos chegam mesmo com o sistema fechado.',
   'pode-ativar': 'Receba um aviso na barra de notificações quando chegar mensagem ou novidade nos conteúdos, mesmo com o sistema fechado.',
-  bloqueado: 'As notificações estão bloqueadas neste navegador. Para liberar, use o cadeado ao lado do endereço do site (no app instalado, os ajustes do aparelho) e volte aqui.',
-  'instalar-iphone': 'No iPhone e no iPad, as notificações só funcionam com o sistema instalado na tela de início (dá para instalar pelo Safari, pelo Chrome, pelo Edge ou pelo Firefox). Toque em "Como instalar" para ver o passo a passo do seu navegador; depois abra pelo ícone e ative aqui.',
-  'sem-suporte': 'Este navegador não recebe notificações. No computador, use o Chrome, o Edge, o Firefox ou o Safari; no celular, o Chrome (Android) ou o app instalado (iPhone).',
+  bloqueado:
+    'As notificações estão bloqueadas neste navegador. Para liberar, use o cadeado ao lado do endereço do site (no app instalado, os ajustes do aparelho) e volte aqui.',
+  'instalar-iphone':
+    'No iPhone e no iPad, as notificações só funcionam com o sistema instalado na tela de início (dá para instalar pelo Safari, pelo Chrome, pelo Edge ou pelo Firefox). Toque em "Como instalar" para ver o passo a passo do seu navegador; depois abra pelo ícone e ative aqui.',
+  'sem-suporte':
+    'Este navegador não recebe notificações. No computador, use o Chrome, o Edge, o Firefox ou o Safari; no celular, o Chrome (Android) ou o app instalado (iPhone).',
 };
 
 /**
@@ -156,23 +191,29 @@ export function montarSecaoNotificacoes(alvo, avisar) {
     const botoes = [];
     if (situacao === 'pode-ativar') {
       const ligar = botao('Ativar notificações', 'botao botao-compacto');
-      ligar.addEventListener('click', () => ocupado(ligar, async () => {
-        await ativar();
-        avisar('Notificações ativadas neste aparelho.');
-      }));
+      ligar.addEventListener('click', () =>
+        ocupado(ligar, async () => {
+          await ativar();
+          avisar('Notificações ativadas neste aparelho.');
+        }),
+      );
       botoes.push(ligar);
     }
     if (situacao === 'ativo') {
       const testar = botao('Enviar notificação de teste', 'botao botao-compacto');
-      testar.addEventListener('click', () => ocupado(testar, async () => {
-        const { entregues } = await enviarTeste();
-        avisar(entregues === 1 ? 'Teste enviado. Deve chegar em instantes.' : `Teste enviado para ${entregues} aparelhos.`);
-      }));
+      testar.addEventListener('click', () =>
+        ocupado(testar, async () => {
+          const { entregues } = await enviarTeste();
+          avisar(entregues === 1 ? 'Teste enviado. Deve chegar em instantes.' : `Teste enviado para ${entregues} aparelhos.`);
+        }),
+      );
       const desligar = botao('Desligar neste aparelho', 'botao-link');
-      desligar.addEventListener('click', () => ocupado(desligar, async () => {
-        await desativar();
-        avisar('Notificações desligadas neste aparelho.');
-      }));
+      desligar.addEventListener('click', () =>
+        ocupado(desligar, async () => {
+          await desativar();
+          avisar('Notificações desligadas neste aparelho.');
+        }),
+      );
       botoes.push(testar, desligar);
     }
     if (situacao === 'instalar-iphone') {
@@ -183,29 +224,38 @@ export function montarSecaoNotificacoes(alvo, avisar) {
     acoes.replaceChildren(...botoes);
     acoes.hidden = !botoes.length;
 
-    const { data, error } = await supabase.from('push_aparelhos')
-      .select('id, endpoint, nome, criado_em, usado_em').order('criado_em');
+    const { data, error } = await supabase.from('push_aparelhos').select('id, endpoint, nome, criado_em, usado_em').order('criado_em');
     if (error) throw error;
     const atual = (await inscricaoAtual().catch(() => null))?.endpoint;
     blocoAparelhos.hidden = !data.length;
-    lista.replaceChildren(...data.map((a) => {
-      const desde = new Date(a.criado_em).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' });
-      const remover = botao('Remover', 'botao-link');
-      remover.setAttribute('aria-label', `Remover ${a.nome || 'aparelho'}`);
-      remover.addEventListener('click', () => ocupado(remover, async () => {
-        if (a.endpoint === atual) await desativar();
-        else {
-          const { error: erro } = await supabase.from('push_aparelhos').delete().eq('id', a.id);
-          if (erro) throw erro;
-        }
-        avisar('Aparelho removido. Ele não recebe mais notificações.');
-      }));
-      return el('li', 'notificacoes-aparelho',
-        el('span', 'notificacoes-aparelho-info',
-          el('strong', null, a.nome || 'Aparelho', a.endpoint === atual ? ' (este)' : ''),
-          el('span', null, `Desde ${desde}`)),
-        remover);
-    }));
+    lista.replaceChildren(
+      ...data.map((a) => {
+        const desde = new Date(a.criado_em).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' });
+        const remover = botao('Remover', 'botao-link');
+        remover.setAttribute('aria-label', `Remover ${a.nome || 'aparelho'}`);
+        remover.addEventListener('click', () =>
+          ocupado(remover, async () => {
+            if (a.endpoint === atual) await desativar();
+            else {
+              const { error: erro } = await supabase.from('push_aparelhos').delete().eq('id', a.id);
+              if (erro) throw erro;
+            }
+            avisar('Aparelho removido. Ele não recebe mais notificações.');
+          }),
+        );
+        return el(
+          'li',
+          'notificacoes-aparelho',
+          el(
+            'span',
+            'notificacoes-aparelho-info',
+            el('strong', null, a.nome || 'Aparelho', a.endpoint === atual ? ' (este)' : ''),
+            el('span', null, `Desde ${desde}`),
+          ),
+          remover,
+        );
+      }),
+    );
   }
 
   window.addEventListener('notificacoes-mudaram', () => desenhar().catch(console.error));

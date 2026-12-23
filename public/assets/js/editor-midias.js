@@ -2,8 +2,16 @@
 import { supabase } from './supabase.js';
 import { avisar } from './ui.js';
 import {
-  FORMATOS, REGRAS_FORMATO, LIMITE_OTIMIZADO_MB, TIPOS_ARQUIVO, aceiteDoInput, problemaDoArquivo, tamanhoLegivel, tipoMime,
-  expirou, avisarSeSumiu,
+  FORMATOS,
+  REGRAS_FORMATO,
+  LIMITE_OTIMIZADO_MB,
+  TIPOS_ARQUIVO,
+  aceiteDoInput,
+  problemaDoArquivo,
+  tamanhoLegivel,
+  tipoMime,
+  expirou,
+  avisarSeSumiu,
 } from './conteudos.js';
 import { enviarArquivo, excluirMidia, anexarNoTrello } from './upload.js';
 import { otimizarImagem, otimizarVideo } from './otimizar.js';
@@ -17,19 +25,19 @@ const regraTexto = document.getElementById('regra-midias');
 const modeloMidia = document.getElementById('modelo-midia');
 const modeloEnvio = document.getElementById('modelo-envio');
 
-let midias = [];          // linhas de `midias` da versão atual, em ordem
+let midias = []; // linhas de `midias` da versão atual, em ordem
 let formato = 'post';
-let driveUrl = '';        // com Drive, "Baixar" leva ao original de lá
+let driveUrl = ''; // com Drive, "Baixar" leva ao original de lá
 let trello = { cartao: null, url: null }; // cartão do conteúdo ("Enviar pro Trello" só com ele)
 let destinoDrive = { pastaUrl: '', nomeCliente: '', titulo: '' };
 // Originais (alta qualidade) dos arquivos enviados nesta página: o sistema só guarda a
 // versão comprimida, então "Enviar pro Drive" só tem o original enquanto a página está aberta.
 const originais = new Map(); // midia.id → File
-let envios = [];          // [{ arquivo, conteudoId, li, controle }]
+let envios = []; // [{ arquivo, conteudoId, li, controle }]
 let enviando = false;
-let garantirConteudo;     // () => Promise<conteudoId> (cria o rascunho se ainda não existe)
+let garantirConteudo; // () => Promise<conteudoId> (cria o rascunho se ainda não existe)
 let aoErro;
-let aoMudar;              // avisa a prévia quando a lista muda
+let aoMudar; // avisa a prévia quando a lista muda
 
 export function iniciarMidias(opcoes) {
   garantirConteudo = opcoes.garantirConteudo;
@@ -40,7 +48,10 @@ export function iniciarMidias(opcoes) {
     adicionar([...input.files]);
     input.value = '';
   });
-  area.addEventListener('dragover', (e) => { e.preventDefault(); area.classList.add('arrastando'); });
+  area.addEventListener('dragover', (e) => {
+    e.preventDefault();
+    area.classList.add('arrastando');
+  });
   area.addEventListener('dragleave', () => area.classList.remove('arrastando'));
   area.addEventListener('drop', (e) => {
     e.preventDefault();
@@ -57,8 +68,10 @@ export function iniciarMidias(opcoes) {
 
 export async function carregarMidias(conteudo) {
   const { data, error } = await supabase
-    .from('midias').select('*')
-    .eq('conteudo_id', conteudo.id).eq('versao', conteudo.versao_atual)
+    .from('midias')
+    .select('*')
+    .eq('conteudo_id', conteudo.id)
+    .eq('versao', conteudo.versao_atual)
     .order('ordem');
   if (error) throw error;
   midias = data;
@@ -112,8 +125,7 @@ function estadoIntegracao(li, qual, estado, { texto, progresso } = {}) {
   const botao = caixa.querySelector('.botao-integracao[data-acao]');
   caixa.dataset.estado = estado;
   botao.disabled = estado === 'enviando';
-  botao.querySelector('.integ-texto').textContent =
-    texto ?? (estado === 'erro' ? 'Tentar de novo' : INTEGRACOES[qual].enviar);
+  botao.querySelector('.integ-texto').textContent = texto ?? (estado === 'erro' ? 'Tentar de novo' : INTEGRACOES[qual].enviar);
   // Com porcentagem, a barra enche; sem (Trello), a barra corre de um lado ao outro.
   if (progresso == null) caixa.style.removeProperty('--progresso');
   else caixa.style.setProperty('--progresso', String(progresso));
@@ -128,8 +140,9 @@ function configurarDestinos(li, m) {
   estadoIntegracao(li, 'trello', noTrello ? 'enviado' : 'normal');
   const abrirTrello = caixaTrello.querySelector('.integ-abrir');
   abrirTrello.href = trello.url || m.trello_anexo_url || '#';
-  abrirTrello.dataset.dica = noTrello ? `Enviado em ${quando(m.trello_enviado_em)}`
-    + (m.trello_como === 'link' ? ' (link: passa de 10 MB, limite do Trello)' : '') : '';
+  abrirTrello.dataset.dica = noTrello
+    ? `Enviado em ${quando(m.trello_enviado_em)}` + (m.trello_como === 'link' ? ' (link: passa de 10 MB, limite do Trello)' : '')
+    : '';
 
   const caixaDrive = li.querySelector('[data-integracao="drive"]');
   const noDrive = Boolean(m.drive_enviado_em);
@@ -203,8 +216,10 @@ async function adicionar(arquivos) {
   const { max } = REGRAS_FORMATO[formato];
   const cabem = Math.max(0, max - midias.length - envios.length);
   if (validos.length > cabem) {
-    problemas.push(`${FORMATOS[formato]} aceita no máximo ${max} ${max === 1 ? 'arquivo' : 'arquivos'}.`
-      + (cabem ? ` Só os primeiros ${cabem} vão subir.` : ' Remova algum antes de adicionar outro.'));
+    problemas.push(
+      `${FORMATOS[formato]} aceita no máximo ${max} ${max === 1 ? 'arquivo' : 'arquivos'}.` +
+        (cabem ? ` Só os primeiros ${cabem} vão subir.` : ' Remova algum antes de adicionar outro.'),
+    );
     validos = validos.slice(0, cabem);
   }
   if (problemas.length) aoErro(problemas.join(' '));
@@ -233,8 +248,10 @@ async function otimizar(arquivo, opcoes) {
   const tipo = TIPOS_ARQUIVO[tipoMime(arquivo)];
   const leve = tipo === 'video' ? await otimizarVideo(arquivo, opcoes) : await otimizarImagem(arquivo);
   if (leve.size > LIMITE_OTIMIZADO_MB[tipo] * 1024 * 1024) {
-    throw new Error(`mesmo comprimido ficou com ${tamanhoLegivel(leve.size / 1024 / 1024)} `
-      + `(limite de ${LIMITE_OTIMIZADO_MB[tipo]} MB).${tipo === 'video' ? ' Encurte o vídeo ou deixe só no Drive.' : ''}`);
+    throw new Error(
+      `mesmo comprimido ficou com ${tamanhoLegivel(leve.size / 1024 / 1024)} ` +
+        `(limite de ${LIMITE_OTIMIZADO_MB[tipo]} MB).${tipo === 'video' ? ' Encurte o vídeo ou deixe só no Drive.' : ''}`,
+    );
   }
   return leve;
 }
@@ -297,20 +314,22 @@ function aoClicarNaFila(e) {
 
 function desenhar() {
   lista.hidden = midias.length === 0;
-  lista.replaceChildren(...midias.map((m, i) => {
-    const li = modeloMidia.content.firstElementChild.cloneNode(true);
-    li.dataset.id = m.id;
-    li.querySelector('.midia-quadro').append(criarPrevia(m, i));
-    li.querySelector('.midia-posicao').textContent = midias.length > 1 ? String(i + 1) : '';
-    li.querySelector('.midia-tamanho').textContent =
-      `${m.tipo === 'video' ? 'Vídeo' : 'Imagem'}, ${tamanhoLegivel(Number(m.tamanho_mb))}`;
-    configurarBaixar(li.querySelector('[data-acao="baixar"]'), m);
-    configurarDestinos(li, m);
-    li.querySelector('[data-acao="antes"]').disabled = i === 0;
-    li.querySelector('[data-acao="depois"]').disabled = i === midias.length - 1;
-    li.querySelector('.midia-ordem').hidden = midias.length < 2;
-    return li;
-  }));
+  lista.replaceChildren(
+    ...midias.map((m, i) => {
+      const li = modeloMidia.content.firstElementChild.cloneNode(true);
+      li.dataset.id = m.id;
+      li.querySelector('.midia-quadro').append(criarPrevia(m, i));
+      li.querySelector('.midia-posicao').textContent = midias.length > 1 ? String(i + 1) : '';
+      li.querySelector('.midia-tamanho').textContent =
+        `${m.tipo === 'video' ? 'Vídeo' : 'Imagem'}, ${tamanhoLegivel(Number(m.tamanho_mb))}`;
+      configurarBaixar(li.querySelector('[data-acao="baixar"]'), m);
+      configurarDestinos(li, m);
+      li.querySelector('[data-acao="antes"]').disabled = i === 0;
+      li.querySelector('[data-acao="depois"]').disabled = i === midias.length - 1;
+      li.querySelector('.midia-ordem').hidden = midias.length < 2;
+      return li;
+    }),
+  );
   aoMudar?.();
 }
 
@@ -330,12 +349,16 @@ function criarPrevia(m, i) {
     video.controls = true;
     video.preload = 'metadata';
     video.playsInline = true;
-    video.addEventListener('error', () => {
-      const aviso = document.createElement('p');
-      aviso.className = 'midia-falha';
-      aviso.textContent = 'O navegador não conseguiu tocar este vídeo. Use Baixar para ver o arquivo.';
-      video.replaceWith(aviso);
-    }, { once: true });
+    video.addEventListener(
+      'error',
+      () => {
+        const aviso = document.createElement('p');
+        aviso.className = 'midia-falha';
+        aviso.textContent = 'O navegador não conseguiu tocar este vídeo. Use Baixar para ver o arquivo.';
+        video.replaceWith(aviso);
+      },
+      { once: true },
+    );
     return video;
   }
   const img = new Image();
@@ -427,20 +450,28 @@ async function mandarProDrive(i, original) {
       pastaUrl: destinoDrive.pastaUrl,
       nomeCliente: destinoDrive.nomeCliente,
       aoProgredir: (fracao) => {
-        if (li?.isConnected) estadoIntegracao(li, 'drive', 'enviando', { texto: `Enviando ${Math.floor(fracao * 100)}%`, progresso: fracao });
+        if (li?.isConnected)
+          estadoIntegracao(li, 'drive', 'enviando', { texto: `Enviando ${Math.floor(fracao * 100)}%`, progresso: fracao });
       },
     });
-    const { data, error } = await supabase.from('midias').update({
-      drive_arquivo_id: enviado.id,
-      drive_arquivo_url: enviado.url,
-      drive_enviado_em: new Date().toISOString(),
-      drive_original: Boolean(original),
-    }).eq('id', m.id).select().single();
+    const { data, error } = await supabase
+      .from('midias')
+      .update({
+        drive_arquivo_id: enviado.id,
+        drive_arquivo_url: enviado.url,
+        drive_enviado_em: new Date().toISOString(),
+        drive_original: Boolean(original),
+      })
+      .eq('id', m.id)
+      .select()
+      .single();
     if (error) throw new Error('Foi pro Drive, mas não deu para registrar aqui. Recarregue a página.');
     Object.assign(m, data);
     if (li?.isConnected) configurarDestinos(li, m);
-    avisar((original ? 'Original enviado pro Drive.' : 'Versão do sistema enviada pro Drive.')
-      + (enviado.outraPasta ? ' Foi na pasta que você escolheu, não na do cadastro do cliente.' : ''));
+    avisar(
+      (original ? 'Original enviado pro Drive.' : 'Versão do sistema enviada pro Drive.') +
+        (enviado.outraPasta ? ' Foi na pasta que você escolheu, não na do cadastro do cliente.' : ''),
+    );
   } catch (err) {
     if (li?.isConnected) estadoIntegracao(li, 'drive', 'erro');
     aoErro(err.message);
@@ -458,9 +489,9 @@ async function enviarProTrello(i, botao) {
     const { midia, como } = await anexarNoTrello(m.id, deNovo);
     Object.assign(m, midia);
     if (li.isConnected) configurarDestinos(li, m);
-    avisar(como === 'link'
-      ? 'Passou de 10 MB (limite do Trello): foi o link do arquivo no sistema.'
-      : 'Arquivo anexado no cartão do Trello.');
+    avisar(
+      como === 'link' ? 'Passou de 10 MB (limite do Trello): foi o link do arquivo no sistema.' : 'Arquivo anexado no cartão do Trello.',
+    );
   } catch (err) {
     if (li.isConnected) estadoIntegracao(li, 'trello', 'erro');
     aoErro(err.message);
@@ -483,7 +514,9 @@ async function mover(de, para, botao) {
     botao.disabled = false;
     return;
   }
-  reordenadas.forEach((m, pos) => { m.ordem = pos; });
+  reordenadas.forEach((m, pos) => {
+    m.ordem = pos;
+  });
   midias = reordenadas;
   desenhar();
 }

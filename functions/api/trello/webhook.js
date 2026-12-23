@@ -37,15 +37,17 @@ export async function onRequestPost({ request, env, waitUntil }) {
   if (!clientes?.length) return new Response('Quadro não ligado a nenhum cliente.', { status: 410 });
 
   if (acaoInteressa(aviso.action)) {
-    waitUntil((async () => {
-      for (const cliente of clientes) {
-        try {
-          await sincronizarQuadro(env, cliente);
-        } catch (err) {
-          console.error('webhook: sincronizar', cliente.nome, aviso.action?.type, err);
+    waitUntil(
+      (async () => {
+        for (const cliente of clientes) {
+          try {
+            await sincronizarQuadro(env, cliente);
+          } catch (err) {
+            console.error('webhook: sincronizar', cliente.nome, aviso.action?.type, err);
+          }
         }
-      }
-    })());
+      })(),
+    );
   }
   return new Response(null, { status: 200 });
 }

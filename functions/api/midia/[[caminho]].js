@@ -18,15 +18,14 @@ async function entregar({ request, env, params }, comCorpo) {
   if (!env.MIDIAS) return new Response('Armazenamento de arquivos não configurado.', { status: 500 });
 
   const chave = [].concat(params.caminho ?? []).join('/');
-  if (![CHAVE, CHAVE_CONVERSA, CHAVE_CONVERSA_CLIENTE, CHAVE_PERFIL].some((r) => r.test(chave))) return new Response('Arquivo não encontrado.', { status: 404 });
+  if (![CHAVE, CHAVE_CONVERSA, CHAVE_CONVERSA_CLIENTE, CHAVE_PERFIL].some((r) => r.test(chave)))
+    return new Response('Arquivo não encontrado.', { status: 404 });
 
   // Lemos o Range nós mesmos (o formato de `objeto.range` varia entre o R2 e o simulador local).
   const trecho = lerRange(request.headers.get('range'));
   let objeto;
   try {
-    objeto = comCorpo
-      ? await env.MIDIAS.get(chave, { range: trecho ?? undefined, onlyIf: request.headers })
-      : await env.MIDIAS.head(chave);
+    objeto = comCorpo ? await env.MIDIAS.get(chave, { range: trecho ?? undefined, onlyIf: request.headers }) : await env.MIDIAS.head(chave);
   } catch {
     // Trecho além do fim do arquivo: o R2 lança erro em vez de responder.
     const info = await env.MIDIAS.head(chave);

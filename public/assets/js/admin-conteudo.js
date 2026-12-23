@@ -3,7 +3,15 @@ import { sair } from './auth.js';
 import { iniciarPagina, avisar, montarTrilha } from './ui.js';
 import { SITUACOES, LIMITE_LEGENDA, dataHora, parametro, problemaDasMidias } from './conteudos.js';
 import {
-  iniciarMidias, carregarMidias, definirFormato, definirDrive, definirTrello, definirDestinoDrive, midiasAtuais, enviandoArquivos, excluirTodas,
+  iniciarMidias,
+  carregarMidias,
+  definirFormato,
+  definirDrive,
+  definirTrello,
+  definirDestinoDrive,
+  midiasAtuais,
+  enviandoArquivos,
+  excluirTodas,
 } from './editor-midias.js';
 import { criarPrevia } from './previa-instagram.js';
 import { montarTelaDoConteudo } from './tela-conteudo.js';
@@ -18,21 +26,29 @@ const botoes = {
   excluir: document.getElementById('excluir'),
 };
 
-let conteudo = null;      // linha de `conteudos` (null enquanto é novo)
-let cliente = null;       // { id, nome, prazo_padrao_dias, instagram, foto_perfil, contato_nome, contato_foto_url }
+let conteudo = null; // linha de `conteudos` (null enquanto é novo)
+let cliente = null; // { id, nome, prazo_padrao_dias, instagram, foto_perfil, contato_nome, contato_foto_url }
 let temNotaInterna = false;
 
 iniciarPagina('admin', async () => {
   document.getElementById('sair').addEventListener('click', sair);
-  form.addEventListener('submit', (e) => { e.preventDefault(); executar(botoes.salvar, salvar); });
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    executar(botoes.salvar, salvar);
+  });
   botoes.enviar.addEventListener('click', () => executar(botoes.enviar, enviarParaAprovacao));
   botoes.retirar.addEventListener('click', () => executar(botoes.retirar, voltarParaRascunho));
   botoes.excluir.addEventListener('click', excluirRascunho);
-  form.legenda.addEventListener('input', () => { atualizarContador(); atualizarPrevia(); });
+  form.legenda.addEventListener('input', () => {
+    atualizarContador();
+    atualizarPrevia();
+  });
   form.data_prevista.addEventListener('change', () => atualizarPrevia());
-  form.querySelectorAll('input[name="formato"]').forEach((r) =>
-    r.addEventListener('change', () => definirFormato(form.formato.value)));
-  form.drive_url.addEventListener('input', () => { definirDrive(form.drive_url.value.trim()); mostrarLinksExternos(); });
+  form.querySelectorAll('input[name="formato"]').forEach((r) => r.addEventListener('change', () => definirFormato(form.formato.value)));
+  form.drive_url.addEventListener('input', () => {
+    definirDrive(form.drive_url.value.trim());
+    mostrarLinksExternos();
+  });
   form.titulo.addEventListener('input', () => definirDestinoDrive({ titulo: form.titulo.value.trim() }));
   iniciarMidias({
     // Arquivo precisa de um conteúdo salvo: cria o rascunho na hora, se for novo.
@@ -60,7 +76,10 @@ iniciarPagina('admin', async () => {
 
 async function carregarCliente(id) {
   const { data, error } = await supabase
-    .from('clientes').select('id, nome, prazo_padrao_dias, instagram, whatsapp, foto_perfil, contato_nome, contato_foto_url, drive_pasta_url').eq('id', id).maybeSingle();
+    .from('clientes')
+    .select('id, nome, prazo_padrao_dias, instagram, whatsapp, foto_perfil, contato_nome, contato_foto_url, drive_pasta_url')
+    .eq('id', id)
+    .maybeSingle();
   if (error) throw error;
   cliente = data;
 }
@@ -72,8 +91,11 @@ async function carregarConteudo(id) {
   conteudo = data;
 
   const [nota] = await Promise.all([
-    supabase.from('conteudos_internos')
-      .select('observacao_interna, trello_url, trello_etiquetas, trello_aviso').eq('conteudo_id', id).maybeSingle(),
+    supabase
+      .from('conteudos_internos')
+      .select('observacao_interna, trello_url, trello_etiquetas, trello_aviso')
+      .eq('conteudo_id', id)
+      .maybeSingle(),
     carregarMidias(data),
     carregarCliente(data.cliente_id),
   ]);
@@ -279,9 +301,10 @@ function atualizarAvisoWhatsapp(status) {
   if (link.hidden) return;
   const nome = (cliente.contato_nome || cliente.nome).trim().split(/\s+/)[0];
   const endereco = `${location.origin}/cliente/conteudo/?id=${conteudo.id}`;
-  const novidade = conteudo.versao_atual > 1
-    ? `Tem uma nova versão de “${conteudo.titulo}” pra você aprovar.`
-    : `Tem conteúdo novo pra você aprovar: “${conteudo.titulo}”.`;
+  const novidade =
+    conteudo.versao_atual > 1
+      ? `Tem uma nova versão de “${conteudo.titulo}” pra você aprovar.`
+      : `Tem conteúdo novo pra você aprovar: “${conteudo.titulo}”.`;
   const texto = `Oi, ${nome}! ${novidade}\nDá uma olhada aqui: ${endereco}`;
   const numero = numeroWhatsapp(cliente.whatsapp);
   link.href = `https://wa.me/${numero}?text=${encodeURIComponent(texto)}`;
@@ -339,7 +362,8 @@ function lerFormulario() {
 function validar(dados) {
   if (!dados.titulo) return 'Dê um título para o conteúdo.';
   if (dados.drive_url && !/^https:\/\//.test(dados.drive_url)) return 'O link do Drive precisa começar com https://';
-  if ((dados.legenda?.length ?? 0) > LIMITE_LEGENDA) return `A legenda passou do limite do Instagram (${LIMITE_LEGENDA.toLocaleString('pt-BR')} caracteres).`;
+  if ((dados.legenda?.length ?? 0) > LIMITE_LEGENDA)
+    return `A legenda passou do limite do Instagram (${LIMITE_LEGENDA.toLocaleString('pt-BR')} caracteres).`;
   return null;
 }
 
@@ -371,14 +395,12 @@ async function salvar({ silencioso = false } = {}) {
 async function salvarNotaInterna() {
   const texto = form.observacao_interna.value.trim();
   if (texto) {
-    const { error } = await supabase.from('conteudos_internos')
-      .upsert({ conteudo_id: conteudo.id, observacao_interna: texto });
+    const { error } = await supabase.from('conteudos_internos').upsert({ conteudo_id: conteudo.id, observacao_interna: texto });
     if (error) throw new Error('O conteúdo foi salvo, mas a observação interna não.');
     temNotaInterna = true;
   } else if (temNotaInterna) {
     // Só limpa a observação: a mesma linha guarda o vínculo com o Trello.
-    const { error } = await supabase.from('conteudos_internos')
-      .update({ observacao_interna: null }).eq('conteudo_id', conteudo.id);
+    const { error } = await supabase.from('conteudos_internos').update({ observacao_interna: null }).eq('conteudo_id', conteudo.id);
     if (error) throw new Error('O conteúdo foi salvo, mas a observação interna não foi apagada.');
     temNotaInterna = false;
   }
@@ -392,9 +414,12 @@ async function enviarParaAprovacao() {
 
   const dias = cliente.prazo_padrao_dias ?? 2;
   const prazo = new Date(Date.now() + dias * 24 * 60 * 60 * 1000).toISOString();
-  const { data, error } = await supabase.from('conteudos')
+  const { data, error } = await supabase
+    .from('conteudos')
     .update({ status: 'em_aprovacao', prazo_aprovacao: prazo })
-    .eq('id', conteudo.id).select().single();
+    .eq('id', conteudo.id)
+    .select()
+    .single();
   if (error) throw new Error('Não foi possível enviar para aprovação.');
   conteudo = data;
   atualizarSituacao();
@@ -403,9 +428,12 @@ async function enviarParaAprovacao() {
 }
 
 async function voltarParaRascunho() {
-  const { data, error } = await supabase.from('conteudos')
+  const { data, error } = await supabase
+    .from('conteudos')
     .update({ status: 'rascunho', prazo_aprovacao: null })
-    .eq('id', conteudo.id).select().single();
+    .eq('id', conteudo.id)
+    .select()
+    .single();
   if (error) throw new Error('Não foi possível voltar para rascunho.');
   conteudo = data;
   atualizarSituacao();
@@ -419,7 +447,6 @@ async function voltarParaRascunho() {
 function organizarDepois(id) {
   chamarServidor('/api/conteudo/organizar', { metodo: 'POST', corpo: { conteudo_id: id } }).catch(console.error);
 }
-
 
 // Dois cliques: o primeiro pede confirmação, o segundo exclui.
 let timerExcluir;

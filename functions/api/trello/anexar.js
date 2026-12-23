@@ -21,8 +21,11 @@ export async function onRequestPost({ request, env }) {
   const midiaId = corpo?.midia_id;
   if (!midiaId || !UUID.test(midiaId)) return responder(400, 'Arquivo inválido.');
 
-  const [midia] = (await rest(env,
-    `midias?select=id,ordem,tipo,arquivo_url,trello_enviado_em,conteudos(titulo,trello_card_id,clientes(trello_board_id))&id=eq.${midiaId}`)) ?? [];
+  const [midia] =
+    (await rest(
+      env,
+      `midias?select=id,ordem,tipo,arquivo_url,trello_enviado_em,conteudos(titulo,trello_card_id,clientes(trello_board_id))&id=eq.${midiaId}`,
+    )) ?? [];
   if (!midia) return responder(404, 'Arquivo não encontrado.');
   const cartao = midia.conteudos?.trello_card_id;
   if (!cartao) return responder(400, 'Este conteúdo não está ligado a um cartão do Trello.');
@@ -35,7 +38,10 @@ export async function onRequestPost({ request, env }) {
 
   const tipo = tipoDaChave(chave);
   const ext = chave.split('.').pop();
-  const titulo = (midia.conteudos.titulo || 'Conteúdo').replace(/[\\/:*?"<>|]+/g, ' ').trim().slice(0, 80);
+  const titulo = (midia.conteudos.titulo || 'Conteúdo')
+    .replace(/[\\/:*?"<>|]+/g, ' ')
+    .trim()
+    .slice(0, 80);
   const nome = `${titulo} - ${midia.tipo === 'video' ? 'vídeo' : 'imagem'} ${midia.ordem + 1}`;
 
   let anexo;
@@ -51,7 +57,8 @@ export async function onRequestPost({ request, env }) {
     } else {
       const link = new URL(midia.arquivo_url, request.url).href;
       anexo = await trello(env, `/cards/${cartao}/attachments`, {
-        metodo: 'POST', params: { url: link, name: `${nome} (no sistema de aprovação)` },
+        metodo: 'POST',
+        params: { url: link, name: `${nome} (no sistema de aprovação)` },
       });
       como = 'link';
     }

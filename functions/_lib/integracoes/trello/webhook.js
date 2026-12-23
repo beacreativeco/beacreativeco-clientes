@@ -26,7 +26,11 @@ export async function assinaturaValida(env, corpo, assinatura) {
   if (!assinatura) return false;
   const codificar = new TextEncoder();
   const chave = await crypto.subtle.importKey(
-    'raw', codificar.encode(env.TRELLO_API_SECRET.trim()), { name: 'HMAC', hash: 'SHA-1' }, false, ['sign'],
+    'raw',
+    codificar.encode(env.TRELLO_API_SECRET.trim()),
+    { name: 'HMAC', hash: 'SHA-1' },
+    false,
+    ['sign'],
   );
   const bytes = new Uint8Array(await crypto.subtle.sign('HMAC', chave, codificar.encode(corpo + enderecoDoWebhook(env))));
   const esperada = btoa(String.fromCharCode(...bytes));
@@ -39,9 +43,18 @@ export async function assinaturaValida(env, corpo, assinatura) {
 // O que muda alguma coisa no sistema (título, data, formato, lista, etapa, cartão saindo).
 // Comentários, anexos, descrição, membros e arrastar dentro da lista não sincronizam.
 const ACOES = new Set([
-  'createCard', 'copyCard', 'deleteCard', 'moveCardToBoard', 'moveCardFromBoard',
-  'convertToCardFromCheckItem', 'addLabelToCard', 'removeLabelFromCard',
-  'updateLabel', 'deleteLabel', 'moveListToBoard', 'moveListFromBoard',
+  'createCard',
+  'copyCard',
+  'deleteCard',
+  'moveCardToBoard',
+  'moveCardFromBoard',
+  'convertToCardFromCheckItem',
+  'addLabelToCard',
+  'removeLabelFromCard',
+  'updateLabel',
+  'deleteLabel',
+  'moveListToBoard',
+  'moveListFromBoard',
 ]);
 const CAMPOS_CARTAO = ['name', 'idList', 'closed'];
 const CAMPOS_LISTA = ['name', 'closed'];
@@ -77,7 +90,8 @@ export async function garantirWebhooks(env) {
   for (const idModel of faltando) {
     try {
       await trello(env, '/webhooks', {
-        metodo: 'POST', params: { callbackURL: endereco, idModel, description: 'Sistema de aprovação BeaCreative' },
+        metodo: 'POST',
+        params: { callbackURL: endereco, idModel, description: 'Sistema de aprovação BeaCreative' },
       });
       criados.push(idModel);
     } catch (err) {

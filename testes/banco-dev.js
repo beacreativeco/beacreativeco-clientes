@@ -6,16 +6,28 @@ import { readFileSync } from 'node:fs';
 import { cabecalhosServidor } from '../functions/_lib/banco.js';
 import { SUPABASE_PRODUCAO } from '../functions/_lib/ambiente.js';
 
-const ler = (caminho) => { try { return readFileSync(new URL(caminho, import.meta.url), 'utf8'); } catch { return ''; } };
-const vars = Object.fromEntries(ler('../.dev.vars')
-  .split(/\r?\n/).map((l) => l.match(/^([A-Z_]+)=(.*)$/)).filter(Boolean).map((m) => [m[1], m[2].trim()]));
+const ler = (caminho) => {
+  try {
+    return readFileSync(new URL(caminho, import.meta.url), 'utf8');
+  } catch {
+    return '';
+  }
+};
+const vars = Object.fromEntries(
+  ler('../.dev.vars')
+    .split(/\r?\n/)
+    .map((l) => l.match(/^([A-Z_]+)=(.*)$/))
+    .filter(Boolean)
+    .map((m) => [m[1], m[2].trim()]),
+);
 const config = ler('../public/assets/js/config.js');
 export const URL_DEV = config.match(/SUPABASE_URL = DEV \? '([^']+)'/)[1];
 export const PUBLICA = config.match(/SUPABASE_ANON_KEY = DEV \? '([^']+)'/)[1];
 const urlDoVars = vars.SUPABASE_URL?.replace(/\/+$/, '');
 // TESTES_SEM_BANCO: o hook de commit roda só os testes sem banco.
-export const pular = (process.env.TESTES_SEM_BANCO && 'TESTES_SEM_BANCO ligado')
-  || ((urlDoVars !== URL_DEV || URL_DEV === SUPABASE_PRODUCAO) && 'o .dev.vars não aponta para o banco de desenvolvimento');
+export const pular =
+  (process.env.TESTES_SEM_BANCO && 'TESTES_SEM_BANCO ligado') ||
+  ((urlDoVars !== URL_DEV || URL_DEV === SUPABASE_PRODUCAO) && 'o .dev.vars não aponta para o banco de desenvolvimento');
 
 const SERVICO = cabecalhosServidor({ SUPABASE_SERVICE_ROLE_KEY: vars.SUPABASE_SERVICE_ROLE_KEY ?? '' });
 
@@ -25,7 +37,11 @@ export async function api(caminho, { metodo = 'GET', corpo, token = 'servico' } 
   const headers = token === 'servico' ? { ...SERVICO } : { apikey: PUBLICA, ...(token && { Authorization: `Bearer ${token}` }) };
   if (corpo !== undefined) headers['Content-Type'] = 'application/json';
   headers.Prefer = 'return=representation';
-  const resp = await fetch(`${URL_DEV}${caminho}`, { method: metodo, headers, body: corpo === undefined ? undefined : JSON.stringify(corpo) });
+  const resp = await fetch(`${URL_DEV}${caminho}`, {
+    method: metodo,
+    headers,
+    body: corpo === undefined ? undefined : JSON.stringify(corpo),
+  });
   const dados = await resp.json().catch(() => null);
   return { status: resp.status, dados };
 }

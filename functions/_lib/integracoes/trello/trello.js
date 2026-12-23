@@ -10,7 +10,13 @@ const API = 'https://api.trello.com/1';
 // Sem a variável, nenhum: cliente de teste nunca mexe no quadro de um cliente de verdade.
 export function quadroLiberado(env, quadroId) {
   if (bancoDeProducao(env)) return true;
-  return Boolean(quadroId) && (env.TRELLO_QUADROS_TESTE ?? '').split(',').map((s) => s.trim()).includes(quadroId);
+  return (
+    Boolean(quadroId) &&
+    (env.TRELLO_QUADROS_TESTE ?? '')
+      .split(',')
+      .map((s) => s.trim())
+      .includes(quadroId)
+  );
 }
 export const AVISO_QUADRO_DE_TESTE = 'Banco de desenvolvimento: este quadro do Trello não é de teste (veja TRELLO_QUADROS_TESTE).';
 
@@ -38,8 +44,16 @@ export const LISTA_DE_ENTREGAS = /\[feed\]|\bsemana\b|\bextras?\b/i;
 
 // Etapas da produção (etiquetas do Trello), da primeira à última.
 export const ETAPAS = [
-  'GRAVAR', 'GRAVADO', 'CRIAR ARTE', 'EDITAR', 'MATERIAL VISUAL OK',
-  'AGUARDANDO APROVAÇÃO', 'APROVADO', 'PROGRAMAR', 'PROGRAMADO', 'POSTADO',
+  'GRAVAR',
+  'GRAVADO',
+  'CRIAR ARTE',
+  'EDITAR',
+  'MATERIAL VISUAL OK',
+  'AGUARDANDO APROVAÇÃO',
+  'APROVADO',
+  'PROGRAMAR',
+  'PROGRAMADO',
+  'POSTADO',
 ];
 
 // O número de sequência que a Bea às vezes põe junto ("reel 4", "carrossel 3") é ignorado.
@@ -54,7 +68,11 @@ const DATA = /^(\d{1,2})\/(\d{1,2})(?:\/(\d{2}|\d{4}))?$/;
 const SEPARADORES = /\s+[·|•–—-]\s+|\s*·\s*/;
 
 // Espaços invisíveis que a Bea usa nos cartões separadores.
-const limpar = (texto) => texto.replace(/[\u200B-\u200D\u2060\uFEFF]/g, '').replace(/\s+/g, ' ').trim();
+const limpar = (texto) =>
+  texto
+    .replace(/[\u200B-\u200D\u2060\uFEFF]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
 
 /** Cartão separador de semana (sem título, ou só "."). */
 export function ehSeparador(nome) {
@@ -67,8 +85,7 @@ function comAno(dia, mes, hoje) {
   return candidatos.reduce((melhor, c) => (Math.abs(c - hoje) < Math.abs(melhor - hoje) ? c : melhor));
 }
 
-const isoDoDia = (d) =>
-  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const isoDoDia = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 
 /**
  * "05 · ter 13/10 · Reels · O verão da pele começa agora" →
@@ -81,7 +98,10 @@ export function lerTitulo(nome, hoje = new Date()) {
   let formato = null;
   const resto = [];
 
-  for (let parte of original.split(SEPARADORES).map((p) => p.trim()).filter(Boolean)) {
+  for (let parte of original
+    .split(SEPARADORES)
+    .map((p) => p.trim())
+    .filter(Boolean)) {
     // "ter 13/10" vira "13/10"; o número de ordem ("05") no começo some.
     const palavras = parte.split(' ');
     if (palavras.length === 2 && DIA_DA_SEMANA.test(palavras[0]) && DATA.test(palavras[1])) parte = palavras[1];

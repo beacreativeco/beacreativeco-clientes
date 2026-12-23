@@ -106,10 +106,17 @@ function playerDeAudio(src, duracaoSalva, ondaSalva) {
     player.classList.remove('tocando');
     cancelAnimationFrame(quadro);
   });
-  audio.addEventListener('ended', () => { audio.currentTime = 0; mostrar(); });
-  audio.addEventListener('error', () => {
-    player.replaceWith(el('p', 'conversa-expirado', 'Áudio expirado'));
-  }, { once: true });
+  audio.addEventListener('ended', () => {
+    audio.currentTime = 0;
+    mostrar();
+  });
+  audio.addEventListener(
+    'error',
+    () => {
+      player.replaceWith(el('p', 'conversa-expirado', 'Áudio expirado'));
+    },
+    { once: true },
+  );
   // Arquivo que sumiu: o evento 'error' já troca pelo aviso; só registra os outros erros.
   botao.addEventListener('click', () => (audio.paused ? audio.play().catch((err) => audio.error || console.error(err)) : audio.pause()));
   barra.addEventListener('input', () => {
@@ -132,7 +139,9 @@ function abrirImagem(src) {
     fechar.type = 'button';
     fechar.setAttribute('aria-label', 'Fechar');
     fechar.addEventListener('click', () => visor.close());
-    visor.addEventListener('click', (e) => { if (e.target === visor) visor.close(); });
+    visor.addEventListener('click', (e) => {
+      if (e.target === visor) visor.close();
+    });
     visor.append(img, fechar);
     document.body.append(visor);
   }
@@ -179,9 +188,7 @@ const ICONE_VIDEO = '<path d="M9 7.5v9l7.5-4.5z" fill="currentColor"/>';
 // com o símbolo (sem carregar vídeo só para a miniatura).
 function miniaturaDoConteudo(info) {
   const caixa = el('span', 'conversa-cartao-mini');
-  const primeira = (info?.midias ?? [])
-    .filter((m) => m.versao === info.versao_atual)
-    .sort((a, b) => a.ordem - b.ordem)[0];
+  const primeira = (info?.midias ?? []).filter((m) => m.versao === info.versao_atual).sort((a, b) => a.ordem - b.ordem)[0];
   if (primeira?.tipo === 'imagem' && !expirou(primeira.expira_em)) {
     const img = el('img');
     img.src = primeira.arquivo_url;
@@ -211,7 +218,23 @@ function miniaturaDoConteudo(info) {
  *   recentes?: () => number,                 // quantas mostrar de início ("Ver mensagens anteriores" no topo)
  * }} opcoes
  */
-export function criarConversa(alvo, { clienteId, conteudoId = null, eu, tela = false, linkDoConteudo, pedirAjuste, aoChegar, aoVerTudo, perfilDoOutro, textoVazio, visivel = () => true, recentes = () => Infinity }) {
+export function criarConversa(
+  alvo,
+  {
+    clienteId,
+    conteudoId = null,
+    eu,
+    tela = false,
+    linkDoConteudo,
+    pedirAjuste,
+    aoChegar,
+    aoVerTudo,
+    perfilDoOutro,
+    textoVazio,
+    visivel = () => true,
+    recentes = () => Infinity,
+  },
+) {
   const outro = eu === 'bea' ? 'cliente' : 'bea';
   const nomeDoOutro = eu === 'bea' ? 'Cliente' : 'Bea';
   const situacoes = eu === 'bea' ? SITUACOES : SITUACOES_CLIENTE;
@@ -221,11 +244,16 @@ export function criarConversa(alvo, { clienteId, conteudoId = null, eu, tela = f
   const lista = el('div', 'conversa-lista');
   lista.setAttribute('role', 'log');
   lista.setAttribute('aria-live', 'polite');
-  const vazia = el('p', 'conversa-vazia', textoVazio ?? (conteudoId
-    ? 'Nenhuma mensagem sobre este conteúdo ainda.'
-    : eu === 'bea'
-      ? 'Nenhuma mensagem ainda. Escreva para o cliente por aqui.'
-      : 'Alguma dúvida ou ideia? Escreva para a Bea por aqui.'));
+  const vazia = el(
+    'p',
+    'conversa-vazia',
+    textoVazio ??
+      (conteudoId
+        ? 'Nenhuma mensagem sobre este conteúdo ainda.'
+        : eu === 'bea'
+          ? 'Nenhuma mensagem ainda. Escreva para o cliente por aqui.'
+          : 'Alguma dúvida ou ideia? Escreva para a Bea por aqui.'),
+  );
 
   // Conteúdo anexado à próxima mensagem (ou o pedido de ajuste), em cima da caixa de escrever.
   const anexoMini = el('span', 'conversa-anexo-mini');
@@ -287,8 +315,16 @@ export function criarConversa(alvo, { clienteId, conteudoId = null, eu, tela = f
   const enviarGravacao = el('button', 'conversa-enviar', icone(ICONE_ENVIAR));
   enviarGravacao.type = 'button';
   enviarGravacao.setAttribute('aria-label', 'Enviar áudio');
-  const barraGravando = el('div', 'conversa-gravando', avisoGravacao, cancelarGravacao,
-    el('span', 'gravando-ponto'), tempoGravacao, ondaAoVivo, enviarGravacao);
+  const barraGravando = el(
+    'div',
+    'conversa-gravando',
+    avisoGravacao,
+    cancelarGravacao,
+    el('span', 'gravando-ponto'),
+    tempoGravacao,
+    ondaAoVivo,
+    enviarGravacao,
+  );
   barraGravando.hidden = true;
 
   const form = el('form', 'conversa-escrever', anexar, seletor, campo, enviar, microfone);
@@ -307,10 +343,27 @@ export function criarConversa(alvo, { clienteId, conteudoId = null, eu, tela = f
   const fecharEscolher = el('button', 'conversa-visor-fechar conversa-escolher-fechar', '×');
   fecharEscolher.type = 'button';
   fecharEscolher.setAttribute('aria-label', 'Fechar');
-  const escolher = el('dialog', 'conversa-escolher',
-    el('div', 'conversa-escolher-cab', el('h2', null, 'Anexar um conteúdo'), fecharEscolher), listaEscolher);
+  const escolher = el(
+    'dialog',
+    'conversa-escolher',
+    el('div', 'conversa-escolher-cab', el('h2', null, 'Anexar um conteúdo'), fecharEscolher),
+    listaEscolher,
+  );
 
-  const raiz = el('div', `conversa${tela ? ' conversa-tela' : ''}`, faixaFiltro, lista, avisoEdicao, erro, anexoChip, form, barraGravando, menu, menuAnexo, escolher);
+  const raiz = el(
+    'div',
+    `conversa${tela ? ' conversa-tela' : ''}`,
+    faixaFiltro,
+    lista,
+    avisoEdicao,
+    erro,
+    anexoChip,
+    form,
+    barraGravando,
+    menu,
+    menuAnexo,
+    escolher,
+  );
   alvo.replaceChildren(raiz);
 
   // id → { m, no, inicio }: a própria mensagem volta pelo Realtime (não duplica) e
@@ -329,8 +382,7 @@ export function criarConversa(alvo, { clienteId, conteudoId = null, eu, tela = f
 
   const minutosDesde = (iso) => (Date.now() - new Date(iso).getTime()) / 60000;
   const protegida = (m) => m.tipo === 'aprovacao' || m.pedido_ajuste || m.apagada_em;
-  const podeEditar = (m) => m.autor === eu && !protegida(m) && m.tipo === 'texto'
-    && minutosDesde(m.criado_em) <= MINUTOS_PARA_EDITAR;
+  const podeEditar = (m) => m.autor === eu && !protegida(m) && m.tipo === 'texto' && minutosDesde(m.criado_em) <= MINUTOS_PARA_EDITAR;
   const podeApagar = (m) => m.autor === eu && !protegida(m) && minutosDesde(m.criado_em) <= HORAS_PARA_APAGAR * 60;
   const podeCopiar = (m) => Boolean(m.texto) && !m.apagada_em;
   const temMenu = (m) => m.tipo !== 'aprovacao' && (podeCopiar(m) || podeApagar(m));
@@ -353,16 +405,27 @@ export function criarConversa(alvo, { clienteId, conteudoId = null, eu, tela = f
   function cartao(id) {
     const info = conteudos.get(id);
     if (!info) {
-      const indisponivel = el('span', 'conversa-cartao conversa-cartao-off', miniaturaDoConteudo(null),
-        el('span', 'conversa-cartao-info', el('span', 'conversa-cartao-titulo', 'Conteúdo em revisão pela Bea')));
+      const indisponivel = el(
+        'span',
+        'conversa-cartao conversa-cartao-off',
+        miniaturaDoConteudo(null),
+        el('span', 'conversa-cartao-info', el('span', 'conversa-cartao-titulo', 'Conteúdo em revisão pela Bea')),
+      );
       indisponivel.dataset.conteudo = id;
       return indisponivel;
     }
     const situacao = situacoes[info.status];
-    const a = el('a', 'conversa-cartao', miniaturaDoConteudo(info),
-      el('span', 'conversa-cartao-info',
+    const a = el(
+      'a',
+      'conversa-cartao',
+      miniaturaDoConteudo(info),
+      el(
+        'span',
+        'conversa-cartao-info',
         el('span', 'conversa-cartao-titulo', info.titulo),
-        situacao ? el('span', `situacao ${situacao.classe}`, situacao.texto) : null));
+        situacao ? el('span', `situacao ${situacao.classe}`, situacao.texto) : null,
+      ),
+    );
     a.href = linkDoConteudo?.(id) ?? '#';
     a.dataset.conteudo = id;
     return a;
@@ -393,8 +456,7 @@ export function criarConversa(alvo, { clienteId, conteudoId = null, eu, tela = f
       else if (m.tipo === 'referencia' && m.arquivo_url) {
         corpo.classList.add('conversa-com-imagem');
         corpo.append(miniatura(m.arquivo_url));
-      }
-      else if (m.tipo === 'audio' && m.arquivo_url) corpo.append(playerDeAudio(m.arquivo_url, m.duracao_s, m.onda));
+      } else if (m.tipo === 'audio' && m.arquivo_url) corpo.append(playerDeAudio(m.arquivo_url, m.duracao_s, m.onda));
       if (m.texto) corpo.append(el('p', 'conversa-texto', textoComLinks(m.texto)));
     }
     corpo.append(el('span', 'conversa-hora', `${m.editada_em && !m.apagada_em ? 'editada ' : ''}${hora(m.criado_em)}`));
@@ -419,13 +481,22 @@ export function criarConversa(alvo, { clienteId, conteudoId = null, eu, tela = f
     img.alt = 'Imagem de referência';
     img.loading = 'lazy';
     // O balão ganha a largura da foto pela proporção dela (CSS em .conversa-com-imagem).
-    img.addEventListener('load', () => {
-      if (img.naturalHeight) (botao.closest('.conversa-balao') ?? botao).style.setProperty('--proporcao', img.naturalWidth / img.naturalHeight);
-    }, { once: true });
-    img.addEventListener('error', () => {
-      botao.closest('.conversa-balao')?.classList.remove('conversa-com-imagem');
-      botao.replaceWith(el('p', 'conversa-expirado', 'Imagem expirada'));
-    }, { once: true });
+    img.addEventListener(
+      'load',
+      () => {
+        if (img.naturalHeight)
+          (botao.closest('.conversa-balao') ?? botao).style.setProperty('--proporcao', img.naturalWidth / img.naturalHeight);
+      },
+      { once: true },
+    );
+    img.addEventListener(
+      'error',
+      () => {
+        botao.closest('.conversa-balao')?.classList.remove('conversa-com-imagem');
+        botao.replaceWith(el('p', 'conversa-expirado', 'Imagem expirada'));
+      },
+      { once: true },
+    );
     botao.append(img);
     botao.addEventListener('click', () => abrirImagem(src));
     return botao;
@@ -474,8 +545,11 @@ export function criarConversa(alvo, { clienteId, conteudoId = null, eu, tela = f
   const MAIS_POR_VEZ = 20;
 
   function botaoAnteriores(quantas) {
-    const b = el('button', 'botao-link conversa-anteriores',
-      quantas === 1 ? 'Ver 1 mensagem anterior' : `Ver mensagens anteriores (${quantas})`);
+    const b = el(
+      'button',
+      'botao-link conversa-anteriores',
+      quantas === 1 ? 'Ver 1 mensagem anterior' : `Ver mensagens anteriores (${quantas})`,
+    );
     b.type = 'button';
     b.addEventListener('click', () => {
       // Quem está lendo continua vendo a mesma mensagem: mede antes e depois e compensa.
@@ -552,15 +626,31 @@ export function criarConversa(alvo, { clienteId, conteudoId = null, eu, tela = f
   }
 
   const pertoDoFim = () => lista.scrollHeight - lista.scrollTop - lista.clientHeight < 80;
-  const rolarProFim = () => { lista.scrollTop = lista.scrollHeight; };
+  const rolarProFim = () => {
+    lista.scrollTop = lista.scrollHeight;
+  };
 
   // Quem está no fim da conversa continua no fim quando a lista muda de tamanho: a página
   // aparecendo depois de carregar, o teclado do celular abrindo ou uma imagem terminando
   // de carregar. Quem subiu para ler algo antigo não é puxado para baixo.
   let colado = true;
-  lista.addEventListener('scroll', () => { colado = pertoDoFim(); }, { passive: true });
-  new ResizeObserver(() => { if (colado) rolarProFim(); }).observe(lista);
-  lista.addEventListener('load', () => { if (colado) rolarProFim(); }, true);
+  lista.addEventListener(
+    'scroll',
+    () => {
+      colado = pertoDoFim();
+    },
+    { passive: true },
+  );
+  new ResizeObserver(() => {
+    if (colado) rolarProFim();
+  }).observe(lista);
+  lista.addEventListener(
+    'load',
+    () => {
+      if (colado) rolarProFim();
+    },
+    true,
+  );
 
   // ------------------------------------------------------------ lida
 
@@ -594,7 +684,9 @@ export function criarConversa(alvo, { clienteId, conteudoId = null, eu, tela = f
         }
       });
   }
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) marcarLida(); });
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) marcarLida();
+  });
 
   // ------------------------------------------------------------ enviar
 
@@ -614,7 +706,10 @@ export function criarConversa(alvo, { clienteId, conteudoId = null, eu, tela = f
     enviar.hidden = !comTexto;
     microfone.hidden = comTexto;
   }
-  campo.addEventListener('input', () => { ajustarAltura(); trocarBotao(); });
+  campo.addEventListener('input', () => {
+    ajustarAltura();
+    trocarBotao();
+  });
   // Tocar em enviar não tira o foco da caixa: o teclado do celular fica aberto, como no WhatsApp.
   enviar.addEventListener('mousedown', (e) => e.preventDefault());
 
@@ -646,9 +741,11 @@ export function criarConversa(alvo, { clienteId, conteudoId = null, eu, tela = f
         definirModoAjuste(false);
         await carregar();
       } else {
-        const { data, error } = await supabase.from('mensagens')
+        const { data, error } = await supabase
+          .from('mensagens')
           .insert({ cliente_id: clienteId, conteudo_id: conteudoDaMensagem(), autor: eu, tipo: 'texto', texto })
-          .select().single();
+          .select()
+          .single();
         if (error) throw error;
         await carregarConteudos([data.conteudo_id]);
         adicionar(data);
@@ -670,7 +767,9 @@ export function criarConversa(alvo, { clienteId, conteudoId = null, eu, tela = f
   // ------------------------------------------------------------ imagens de referência
 
   async function subirArquivo(blob) {
-    const { data: { session } } = await supabase.auth.getSession();
+    const {
+      data: { session },
+    } = await supabase.auth.getSession();
     // Com conteúdo, o arquivo fica na pasta dele; sem, na conversa do cliente (some em 30 dias).
     const destino = conteudoDaMensagem() ? `conteudo_id=${conteudoDaMensagem()}` : `cliente_id=${clienteId}`;
     const resp = await fetch(`/api/conversa/arquivo?${destino}`, {
@@ -692,8 +791,11 @@ export function criarConversa(alvo, { clienteId, conteudoId = null, eu, tela = f
       await carregar();
       return;
     }
-    const { data, error } = await supabase.from('mensagens')
-      .insert({ cliente_id: clienteId, conteudo_id: conteudoDaMensagem(), autor: eu, ...mensagem }).select().single();
+    const { data, error } = await supabase
+      .from('mensagens')
+      .insert({ cliente_id: clienteId, conteudo_id: conteudoDaMensagem(), autor: eu, ...mensagem })
+      .select()
+      .single();
     if (error) throw error;
     await carregarConteudos([data.conteudo_id]);
     adicionar(data);
@@ -718,8 +820,13 @@ export function criarConversa(alvo, { clienteId, conteudoId = null, eu, tela = f
         console.error(err);
         espera.remove();
         const heic = /heic|heif/i.test(arquivo.type || arquivo.name);
-        mostrarErro(heic ? 'Fotos HEIC não abrem neste navegador. Exporte como JPG e envie de novo.'
-          : err.code === 'P0001' && err.message ? err.message : `${arquivo.name}: a imagem não foi enviada. Tente de novo.`);
+        mostrarErro(
+          heic
+            ? 'Fotos HEIC não abrem neste navegador. Exporte como JPG e envie de novo.'
+            : err.code === 'P0001' && err.message
+              ? err.message
+              : `${arquivo.name}: a imagem não foi enviada. Tente de novo.`,
+        );
       }
     }
   }
@@ -835,12 +942,16 @@ export function criarConversa(alvo, { clienteId, conteudoId = null, eu, tela = f
     const b = el('button', 'conversa-menu-item', texto);
     b.type = 'button';
     b.setAttribute('role', 'menuitem');
-    b.addEventListener('click', () => { menuAnexo.hidden = true; acao(); });
+    b.addEventListener('click', () => {
+      menuAnexo.hidden = true;
+      acao();
+    });
     return b;
   }
   menuAnexo.append(
     itemDoAnexo('Imagem', () => seletor.click()),
-    itemDoAnexo('Conteúdo', () => abrirEscolher().catch(console.error)));
+    itemDoAnexo('Conteúdo', () => abrirEscolher().catch(console.error)),
+  );
   anexar.addEventListener('click', () => {
     if (!comCartoes) return seletor.click();
     menuAnexo.hidden = !menuAnexo.hidden;
@@ -854,38 +965,52 @@ export function criarConversa(alvo, { clienteId, conteudoId = null, eu, tela = f
     mostrarErro('');
     listaEscolher.replaceChildren(el('p', 'conversa-vazia', 'Carregando…'));
     escolher.showModal();
-    const { data, error } = await supabase.from('conteudos')
+    const { data, error } = await supabase
+      .from('conteudos')
       .select(`${CAMPOS_CARTAO}, data_prevista`)
-      .eq('cliente_id', clienteId).neq('status', 'rascunho')
-      .order('atualizado_em', { ascending: false }).limit(60);
+      .eq('cliente_id', clienteId)
+      .neq('status', 'rascunho')
+      .order('atualizado_em', { ascending: false })
+      .limit(60);
     if (error) {
       listaEscolher.replaceChildren(el('p', 'conversa-vazia', 'Não foi possível abrir os conteúdos. Tente de novo.'));
       return console.error(error);
     }
     for (const c of data) conteudos.set(c.id, c);
     if (!data.length) {
-      listaEscolher.replaceChildren(el('p', 'conversa-vazia', eu === 'bea'
-        ? 'Nenhum conteúdo enviado para este cliente ainda.'
-        : 'Nenhum conteúdo por aqui ainda.'));
+      listaEscolher.replaceChildren(
+        el('p', 'conversa-vazia', eu === 'bea' ? 'Nenhum conteúdo enviado para este cliente ainda.' : 'Nenhum conteúdo por aqui ainda.'),
+      );
       return;
     }
-    listaEscolher.replaceChildren(...data.map((c) => {
-      const situacao = situacoes[c.status];
-      const b = el('button', 'conversa-cartao conversa-escolher-item', miniaturaDoConteudo(c),
-        el('span', 'conversa-cartao-info',
-          el('span', 'conversa-cartao-titulo', c.titulo),
-          situacao ? el('span', `situacao ${situacao.classe}`, situacao.texto) : null));
-      b.type = 'button';
-      b.addEventListener('click', () => {
-        escolher.close();
-        definirAnexo(c.id);
-        campo.focus();
-      });
-      return b;
-    }));
+    listaEscolher.replaceChildren(
+      ...data.map((c) => {
+        const situacao = situacoes[c.status];
+        const b = el(
+          'button',
+          'conversa-cartao conversa-escolher-item',
+          miniaturaDoConteudo(c),
+          el(
+            'span',
+            'conversa-cartao-info',
+            el('span', 'conversa-cartao-titulo', c.titulo),
+            situacao ? el('span', `situacao ${situacao.classe}`, situacao.texto) : null,
+          ),
+        );
+        b.type = 'button';
+        b.addEventListener('click', () => {
+          escolher.close();
+          definirAnexo(c.id);
+          campo.focus();
+        });
+        return b;
+      }),
+    );
   }
   fecharEscolher.addEventListener('click', () => escolher.close());
-  escolher.addEventListener('click', (e) => { if (e.target === escolher) escolher.close(); });
+  escolher.addEventListener('click', (e) => {
+    if (e.target === escolher) escolher.close();
+  });
 
   // Mostra (ou tira) o conteúdo anexado em cima da caixa de escrever.
   function definirAnexo(id) {
@@ -973,17 +1098,30 @@ export function criarConversa(alvo, { clienteId, conteudoId = null, eu, tela = f
 
     const itens = [];
     if (podeCopiar(m)) itens.push(itemDoMenu('Copiar texto', () => copiar(m)));
-    if (podeEditar(m)) itens.push(itemDoMenu('Editar', () => { fecharMenu(); entrarNaEdicao(m); }));
+    if (podeEditar(m))
+      itens.push(
+        itemDoMenu('Editar', () => {
+          fecharMenu();
+          entrarNaEdicao(m);
+        }),
+      );
     if (podeApagar(m)) {
-      itens.push(itemDoMenu('Apagar', () => {
-        // Confirmação no próprio menu: apagar vale para os dois lados.
-        menu.replaceChildren(
-          el('p', 'conversa-menu-pergunta', 'Apagar para os dois?'),
-          itemDoMenu('Apagar', () => apagar(m), true),
-          itemDoMenu('Cancelar', fecharMenu));
-        posicionar(no);
-        menu.querySelector('.perigo').focus();
-      }, true));
+      itens.push(
+        itemDoMenu(
+          'Apagar',
+          () => {
+            // Confirmação no próprio menu: apagar vale para os dois lados.
+            menu.replaceChildren(
+              el('p', 'conversa-menu-pergunta', 'Apagar para os dois?'),
+              itemDoMenu('Apagar', () => apagar(m), true),
+              itemDoMenu('Cancelar', fecharMenu),
+            );
+            posicionar(no);
+            menu.querySelector('.perigo').focus();
+          },
+          true,
+        ),
+      );
     }
     menu.replaceChildren(...itens);
     menu.hidden = false;
@@ -1020,7 +1158,9 @@ export function criarConversa(alvo, { clienteId, conteudoId = null, eu, tela = f
     try {
       if (m.arquivo_url) {
         // Com áudio ou imagem: o servidor confere no banco (com o seu login) e tira o arquivo do armazenamento.
-        const { data: { session } } = await supabase.auth.getSession();
+        const {
+          data: { session },
+        } = await supabase.auth.getSession();
         const resp = await fetch('/api/conversa/apagar', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${session?.access_token ?? ''}` },
@@ -1103,9 +1243,13 @@ export function criarConversa(alvo, { clienteId, conteudoId = null, eu, tela = f
       const { data: c } = await supabase.from('conteudos').select('titulo').eq('id', conteudoId).maybeSingle();
       filtroTitulo.textContent = c?.titulo ?? 'Conteúdo';
     }
-    const { data, error } = await supabase.from('mensagens')
-      .select('id, conteudo_id, autor, tipo, texto, arquivo_url, arquivo_expira_em, duracao_s, onda, pedido_ajuste, criado_em, editada_em, apagada_em')
-      .eq(conteudoId ? 'conteudo_id' : 'cliente_id', conteudoId ?? clienteId).order('criado_em');
+    const { data, error } = await supabase
+      .from('mensagens')
+      .select(
+        'id, conteudo_id, autor, tipo, texto, arquivo_url, arquivo_expira_em, duracao_s, onda, pedido_ajuste, criado_em, editada_em, apagada_em',
+      )
+      .eq(conteudoId ? 'conteudo_id' : 'cliente_id', conteudoId ?? clienteId)
+      .order('criado_em');
     if (error) throw error;
     await carregarConteudos(data.map((m) => m.conteudo_id));
     mensagens.clear();
@@ -1116,24 +1260,21 @@ export function criarConversa(alvo, { clienteId, conteudoId = null, eu, tela = f
   }
 
   const filtro = conteudoId ? `conteudo_id=eq.${conteudoId}` : `cliente_id=eq.${clienteId}`;
-  const canal = supabase.channel(`conversa-${conteudoId ?? clienteId}`)
-    .on('postgres_changes',
-      { event: 'INSERT', schema: 'public', table: 'mensagens', filter: filtro },
-      async ({ new: m }) => {
-        // Aprovação ou pedido de ajuste: a situação do conteúdo mudou (o cartão acompanha).
-        const mudouSituacao = m.tipo === 'aprovacao' || m.pedido_ajuste;
-        await carregarConteudos([m.conteudo_id], mudouSituacao);
-        const estavaNoFim = pertoDoFim();
-        if (!adicionar(m)) return;
-        if (estavaNoFim || m.autor === eu) rolarProFim();
-        if (m.autor === outro) {
-          marcarLida();
-          aoChegar?.(m);
-        }
-      })
-    .on('postgres_changes',
-      { event: 'UPDATE', schema: 'public', table: 'mensagens', filter: filtro },
-      ({ new: m }) => atualizar(m))
+  const canal = supabase
+    .channel(`conversa-${conteudoId ?? clienteId}`)
+    .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'mensagens', filter: filtro }, async ({ new: m }) => {
+      // Aprovação ou pedido de ajuste: a situação do conteúdo mudou (o cartão acompanha).
+      const mudouSituacao = m.tipo === 'aprovacao' || m.pedido_ajuste;
+      await carregarConteudos([m.conteudo_id], mudouSituacao);
+      const estavaNoFim = pertoDoFim();
+      if (!adicionar(m)) return;
+      if (estavaNoFim || m.autor === eu) rolarProFim();
+      if (m.autor === outro) {
+        marcarLida();
+        aoChegar?.(m);
+      }
+    })
+    .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'mensagens', filter: filtro }, ({ new: m }) => atualizar(m))
     .subscribe();
   window.addEventListener('pagehide', () => supabase.removeChannel(canal));
 
@@ -1144,7 +1285,10 @@ export function criarConversa(alvo, { clienteId, conteudoId = null, eu, tela = f
     /** A conversa acabou de ficar à vista (ex.: rolou até ela no celular): marca como lida. */
     marcarLida: () => marcarLida(),
     /** Mudou quantas mensagens mostrar de início (ex.: celular ↔ computador). */
-    redesenhar: () => { limite = null; desenharTudo(); },
+    redesenhar: () => {
+      limite = null;
+      desenharTudo();
+    },
     /** "Pedir ajuste" de um conteúdo: ele fica anexado e a próxima mensagem vira o pedido. */
     async pedirAjuste(id = conteudoId) {
       await carregarConteudos([id]);

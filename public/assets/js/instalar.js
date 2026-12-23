@@ -12,10 +12,10 @@
 // sessão. "Agora não" pausa 30 dias; "Não mostrar de novo" desliga o convite automático.
 // "Instalar o sistema" no menu do avatar continua funcionando a qualquer momento.
 
-const CHAVE_PAUSA = 'bea-convite-instalar-pausado';     // data (ms) do último "Agora não"
-const CHAVE_NUNCA = 'bea-convite-instalar-nunca';       // '1' = "Não mostrar de novo"
-const CHAVE_INSTALADO = 'bea-app-instalado';            // '1' = appinstalled neste aparelho
-const CHAVE_SESSAO = 'bea-convite-instalar-mostrado';   // sessionStorage
+const CHAVE_PAUSA = 'bea-convite-instalar-pausado'; // data (ms) do último "Agora não"
+const CHAVE_NUNCA = 'bea-convite-instalar-nunca'; // '1' = "Não mostrar de novo"
+const CHAVE_INSTALADO = 'bea-app-instalado'; // '1' = appinstalled neste aparelho
+const CHAVE_SESSAO = 'bea-convite-instalar-mostrado'; // sessionStorage
 const PAUSA_DIAS = 30;
 const ATRASO_MS = 6000; // nunca junto com o carregamento da página
 
@@ -24,10 +24,18 @@ let cartao = null;
 
 // Em modo privado (ou com o armazenamento bloqueado) só não lembra; o convite segue funcionando.
 function ler(armazenamento, chave) {
-  try { return armazenamento.getItem(chave); } catch { return null; }
+  try {
+    return armazenamento.getItem(chave);
+  } catch {
+    return null;
+  }
 }
 function gravar(armazenamento, chave, valor) {
-  try { armazenamento.setItem(chave, valor); } catch { /* sem armazenamento */ }
+  try {
+    armazenamento.setItem(chave, valor);
+  } catch {
+    /* sem armazenamento */
+  }
 }
 
 export function jaInstalado() {
@@ -36,8 +44,7 @@ export function jaInstalado() {
 
 // iPadOS se apresenta como Mac; o toque denuncia.
 export function ehIos() {
-  return /iPad|iPhone|iPod/.test(navigator.userAgent)
-    || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  return /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 }
 
 /**
@@ -50,8 +57,15 @@ export function ehIos() {
 export function navegadorIos(ua = navigator.userAgent) {
   const versao = ua.match(/OS (\d+)[_.](\d+)/);
   const ios = versao ? Number(versao[1]) + Number(versao[2]) / 100 : null;
-  const navegador = /CriOS/.test(ua) ? 'chrome' : /EdgiOS/.test(ua) ? 'edge' : /FxiOS/.test(ua) ? 'firefox'
-    : /OPiOS|OPT\/|GSA\/|DuckDuckGo|YaBrowser|FBAN|FBAV|Instagram|Line\//.test(ua) ? 'outro' : 'safari';
+  const navegador = /CriOS/.test(ua)
+    ? 'chrome'
+    : /EdgiOS/.test(ua)
+      ? 'edge'
+      : /FxiOS/.test(ua)
+        ? 'firefox'
+        : /OPiOS|OPT\/|GSA\/|DuckDuckGo|YaBrowser|FBAN|FBAV|Instagram|Line\//.test(ua)
+          ? 'outro'
+          : 'safari';
   return { navegador, ios };
 }
 
@@ -97,7 +111,8 @@ function iconeCompartilhar() {
   span.setAttribute('role', 'img');
   span.setAttribute('aria-label', 'Compartilhar');
   // String fixa deste arquivo (nunca dado de usuário).
-  span.innerHTML = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.8v8.4M5.3 4.4 8 1.8l2.7 2.6"/><path d="M5.6 6.6H4.2a1 1 0 0 0-1 1v5.6a1 1 0 0 0 1 1h7.6a1 1 0 0 0 1-1V7.6a1 1 0 0 0-1-1h-1.4"/></svg>';
+  span.innerHTML =
+    '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.8v8.4M5.3 4.4 8 1.8l2.7 2.6"/><path d="M5.6 6.6H4.2a1 1 0 0 0-1 1v5.6a1 1 0 0 0 1 1h7.6a1 1 0 0 0 1-1V7.6a1 1 0 0 0-1-1h-1.4"/></svg>';
   return span;
 }
 
@@ -114,20 +129,42 @@ function textoDoModo(modo) {
   }[modo];
   if (passos) {
     const { ios } = navegadorIos();
-    return el('div', 'convite-texto',
+    return el(
+      'div',
+      'convite-texto',
       el('p', null, ...passos),
-      el('p', 'convite-nota', iosAtual(ios)
-        ? 'Depois de instalado, o sistema abre pelo ícone na tela de início e as notificações funcionam igual, não importa o navegador usado para instalar.'
-        : 'Depois de instalado, o sistema abre pelo ícone na tela de início. As notificações precisam do iOS 16.4 ou mais novo (Ajustes → Geral → Atualização de Software).'));
+      el(
+        'p',
+        'convite-nota',
+        iosAtual(ios)
+          ? 'Depois de instalado, o sistema abre pelo ícone na tela de início e as notificações funcionam igual, não importa o navegador usado para instalar.'
+          : 'Depois de instalado, o sistema abre pelo ícone na tela de início. As notificações precisam do iOS 16.4 ou mais novo (Ajustes → Geral → Atualização de Software).',
+      ),
+    );
   }
   if (modo === 'ios-pelo-safari') {
     const { navegador, ios } = navegadorIos();
-    const motivo = navegador !== 'outro' && !iosAtual(ios)
-      ? 'Neste iPhone (iOS anterior ao 16.4), só o Safari instala o sistema.'
-      : 'Este navegador não tem a opção de instalar.';
-    return el('div', 'convite-texto',
-      el('p', null, motivo, ' Abra este endereço no ', forte('Safari'), ', toque em ', iconeCompartilhar(), ' (Compartilhar) e depois em ', adicionar, '.'),
-      el('p', 'convite-nota', 'Depois de instalado, o sistema abre pelo ícone na tela de início.'));
+    const motivo =
+      navegador !== 'outro' && !iosAtual(ios)
+        ? 'Neste iPhone (iOS anterior ao 16.4), só o Safari instala o sistema.'
+        : 'Este navegador não tem a opção de instalar.';
+    return el(
+      'div',
+      'convite-texto',
+      el(
+        'p',
+        null,
+        motivo,
+        ' Abra este endereço no ',
+        forte('Safari'),
+        ', toque em ',
+        iconeCompartilhar(),
+        ' (Compartilhar) e depois em ',
+        adicionar,
+        '.',
+      ),
+      el('p', 'convite-nota', 'Depois de instalado, o sistema abre pelo ícone na tela de início.'),
+    );
   }
   return el('p', 'convite-texto', 'Abra direto da tela inicial, como um aplicativo, sem procurar o endereço.');
 }
@@ -153,23 +190,34 @@ function mostrarConvite(manual) {
   icone.alt = '';
   icone.className = 'convite-app-icone';
 
-  cartao = el('section', 'convite-instalar',
+  cartao = el(
+    'section',
+    'convite-instalar',
     fechar,
     el('div', 'convite-topo', icone, el('h2', 'convite-titulo', 'Instale o sistema')),
     textoDoModo(modo),
     el('div', 'convite-acoes', modo === 'prompt' ? instalar : null, agoraNao),
     // Aberto pelo menu: a pessoa pediu, então não cabe "não mostrar de novo".
-    manual ? null : nunca);
+    manual ? null : nunca,
+  );
   cartao.setAttribute('role', 'dialog');
   cartao.setAttribute('aria-labelledby', 'convite-titulo');
   cartao.querySelector('.convite-titulo').id = 'convite-titulo';
 
-  const pausar = () => { gravar(localStorage, CHAVE_PAUSA, String(Date.now())); fecharConvite(); };
+  const pausar = () => {
+    gravar(localStorage, CHAVE_PAUSA, String(Date.now()));
+    fecharConvite();
+  };
   fechar.addEventListener('click', pausar);
   agoraNao.addEventListener('click', pausar);
-  nunca.addEventListener('click', () => { gravar(localStorage, CHAVE_NUNCA, '1'); fecharConvite(); });
+  nunca.addEventListener('click', () => {
+    gravar(localStorage, CHAVE_NUNCA, '1');
+    fecharConvite();
+  });
   instalar.addEventListener('click', instalarAgora);
-  cartao.addEventListener('keydown', (e) => { if (e.key === 'Escape') pausar(); });
+  cartao.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') pausar();
+  });
 
   document.body.append(cartao);
   gravar(sessionStorage, CHAVE_SESSAO, '1');

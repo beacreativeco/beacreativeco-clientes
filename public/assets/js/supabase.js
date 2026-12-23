@@ -8,7 +8,9 @@ export const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
  * Devolve o JSON; em erro, lança Error com a mensagem do servidor.
  */
 export async function chamarServidor(caminho, { metodo = 'GET', corpo } = {}) {
-  const { data: { session } } = await supabase.auth.getSession();
+  const {
+    data: { session },
+  } = await supabase.auth.getSession();
   const resp = await fetch(caminho, {
     method: metodo,
     headers: {

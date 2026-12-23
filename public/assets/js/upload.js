@@ -2,11 +2,13 @@
 import { supabase } from './supabase.js';
 import { tipoMime } from './conteudos.js';
 
-const PARALELAS = 3;   // partes subindo ao mesmo tempo
-const TENTATIVAS = 3;  // por parte, antes de desistir
+const PARALELAS = 3; // partes subindo ao mesmo tempo
+const TENTATIVAS = 3; // por parte, antes de desistir
 
 async function tokenAtual() {
-  const { data: { session } } = await supabase.auth.getSession();
+  const {
+    data: { session },
+  } = await supabase.auth.getSession();
   return session?.access_token ?? '';
 }
 
@@ -27,10 +29,16 @@ function enviarParte(url, blob, token, aoProgredir, sinal) {
     const xhr = new XMLHttpRequest();
     xhr.open('PUT', url);
     xhr.setRequestHeader('Authorization', `Bearer ${token}`);
-    xhr.upload.onprogress = (e) => { if (e.lengthComputable) aoProgredir(e.loaded); };
+    xhr.upload.onprogress = (e) => {
+      if (e.lengthComputable) aoProgredir(e.loaded);
+    };
     xhr.onload = () => {
       let json = {};
-      try { json = JSON.parse(xhr.responseText); } catch { /* corpo vazio */ }
+      try {
+        json = JSON.parse(xhr.responseText);
+      } catch {
+        /* corpo vazio */
+      }
       if (xhr.status >= 200 && xhr.status < 300) return resolve(json);
       reject(Object.assign(new Error(json.erro || 'Falha ao enviar parte do arquivo.'), { status: xhr.status }));
     };
@@ -62,7 +70,7 @@ export async function enviarArquivo(arquivo, conteudoId, { aoProgredir = () => {
   });
 
   const total = Math.ceil(arquivo.size / tamanhoParte);
-  const carregado = new Array(total).fill(0);   // bytes já enviados de cada parte
+  const carregado = new Array(total).fill(0); // bytes já enviados de cada parte
   const partes = new Array(total);
   const avisar = () => aoProgredir(carregado.reduce((a, b) => a + b, 0) / arquivo.size);
 
@@ -77,10 +85,16 @@ export async function enviarArquivo(arquivo, conteudoId, { aoProgredir = () => {
 
     for (let tentativa = 1; ; tentativa++) {
       try {
-        const parte = await enviarParte(url, blob, await tokenAtual(), (bytes) => {
-          carregado[n - 1] = bytes;
-          avisar();
-        }, interno.signal);
+        const parte = await enviarParte(
+          url,
+          blob,
+          await tokenAtual(),
+          (bytes) => {
+            carregado[n - 1] = bytes;
+            avisar();
+          },
+          interno.signal,
+        );
         carregado[n - 1] = blob.size;
         avisar();
         partes[n - 1] = { partNumber: parte.partNumber, etag: parte.etag };

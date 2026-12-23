@@ -2,7 +2,8 @@ import { supabase, chamarServidor } from './supabase.js';
 import { sair } from './auth.js';
 import { iniciarPagina, avisar } from './ui.js';
 
-const CAMPOS = 'id, nome, slug, email, instagram, whatsapp, drive_pasta_url, prazo_padrao_dias, contrato_inicio, login_ativo, user_id, trello_board_id';
+const CAMPOS =
+  'id, nome, slug, email, instagram, whatsapp, drive_pasta_url, prazo_padrao_dias, contrato_inicio, login_ativo, user_id, trello_board_id';
 
 const lista = document.getElementById('lista-clientes');
 const listaVazia = document.getElementById('lista-vazia');
@@ -20,7 +21,9 @@ iniciarPagina('admin', async () => {
   document.getElementById('novo-cliente').addEventListener('click', () => abrirFormulario());
   lista.addEventListener('click', aoClicarNaLista);
   form.addEventListener('submit', salvar);
-  form.nome.addEventListener('input', () => { if (!editandoId) desenharInicial(form.nome.value); });
+  form.nome.addEventListener('input', () => {
+    if (!editandoId) desenharInicial(form.nome.value);
+  });
   dialogo.querySelectorAll('[data-fechar]').forEach((b) => b.addEventListener('click', () => dialogo.close()));
 
   await carregarClientes();
@@ -32,7 +35,9 @@ iniciarPagina('admin', async () => {
       sessionStorage.removeItem('aviso-clientes');
       avisar(aviso);
     }
-  } catch { /* sem sessionStorage */ }
+  } catch {
+    /* sem sessionStorage */
+  }
 });
 
 // ---------------------------------------------------------------- armazenamento
@@ -64,7 +69,10 @@ async function carregarClientes() {
   const [{ data, error }, acessos] = await Promise.all([
     supabase.from('clientes').select(CAMPOS).is('arquivado_em', null).order('nome'),
     // Se o servidor não responder, a lista sai igual (sem "Convite pendente").
-    chamarServidor('/api/clientes/acessos').catch((err) => { console.error(err); return null; }),
+    chamarServidor('/api/clientes/acessos').catch((err) => {
+      console.error(err);
+      return null;
+    }),
   ]);
   if (error) throw error;
   clientes = data;
@@ -83,23 +91,24 @@ function situacaoDoAcesso(c) {
 function desenharLista() {
   listaVazia.hidden = clientes.length > 0;
   lista.hidden = clientes.length === 0;
-  lista.replaceChildren(...clientes.map((c) => {
-    const item = modelo.content.firstElementChild.cloneNode(true);
-    const situacao = situacaoDoAcesso(c);
-    item.dataset.id = c.id;
-    const nome = item.querySelector('.cliente-nome');
-    nome.textContent = c.nome;
-    nome.href = `/admin/cliente/?id=${c.id}`;
-    item.querySelector('.cliente-meta').textContent =
-      (c.instagram ? '@' + c.instagram : c.email) || 'Sem contato cadastrado';
-    const selo = item.querySelector('.situacao');
-    selo.textContent = situacao.texto;
-    selo.classList.add(situacao.classe);
-    const botao = item.querySelector('.botao-secundario');
-    botao.dataset.acao = situacao.acao;
-    botao.textContent = situacao.rotulo;
-    return item;
-  }));
+  lista.replaceChildren(
+    ...clientes.map((c) => {
+      const item = modelo.content.firstElementChild.cloneNode(true);
+      const situacao = situacaoDoAcesso(c);
+      item.dataset.id = c.id;
+      const nome = item.querySelector('.cliente-nome');
+      nome.textContent = c.nome;
+      nome.href = `/admin/cliente/?id=${c.id}`;
+      item.querySelector('.cliente-meta').textContent = (c.instagram ? '@' + c.instagram : c.email) || 'Sem contato cadastrado';
+      const selo = item.querySelector('.situacao');
+      selo.textContent = situacao.texto;
+      selo.classList.add(situacao.classe);
+      const botao = item.querySelector('.botao-secundario');
+      botao.dataset.acao = situacao.acao;
+      botao.textContent = situacao.rotulo;
+      return item;
+    }),
+  );
 }
 
 async function aoClicarNaLista(e) {
@@ -132,7 +141,9 @@ async function convidar(cliente) {
     return;
   }
 
-  const { data: { session } } = await supabase.auth.getSession();
+  const {
+    data: { session },
+  } = await supabase.auth.getSession();
   const resposta = await fetch('/api/convidar', {
     method: 'POST',
     headers: {
@@ -228,7 +239,11 @@ function lerFormulario() {
   return {
     nome: texto('nome'),
     email: texto('email')?.toLowerCase() ?? null,
-    instagram: texto('instagram')?.replace(/^@+/, '').replace(/^https?:\/\/(www\.)?instagram\.com\//, '').replace(/\/.*$/, '') || null,
+    instagram:
+      texto('instagram')
+        ?.replace(/^@+/, '')
+        .replace(/^https?:\/\/(www\.)?instagram\.com\//, '')
+        .replace(/\/.*$/, '') || null,
     whatsapp: texto('whatsapp')?.replace(/\D/g, '') || null,
     drive_pasta_url: texto('drive_pasta_url'),
     prazo_padrao_dias: Number.isNaN(prazo) ? 2 : prazo,
@@ -260,9 +275,7 @@ async function salvar(e) {
   const botao = form.querySelector('button[type=submit]');
   botao.disabled = true;
   // O slug só é criado no cadastro; editar o nome não muda links já gerados.
-  const { error } = editandoId
-    ? await supabase.from('clientes').update(dados).eq('id', editandoId)
-    : await inserirComSlugLivre(dados);
+  const { error } = editandoId ? await supabase.from('clientes').update(dados).eq('id', editandoId) : await inserirComSlugLivre(dados);
   botao.disabled = false;
 
   if (error) {
@@ -293,7 +306,8 @@ async function inserirComSlugLivre(dados) {
 
 function gerarSlug(texto) {
   return texto
-    .normalize('NFD').replace(/[̀-ͯ]/g, '')
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '');

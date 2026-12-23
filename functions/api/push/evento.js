@@ -32,7 +32,9 @@ function previa(m) {
 // Reserva o evento; false se outro destino (ou uma chamada repetida) já enviou.
 async function reservar(env, chave) {
   const criadas = await rest(env, 'push_eventos', {
-    metodo: 'POST', corpo: { chave }, prefer: 'resolution=ignore-duplicates',
+    metodo: 'POST',
+    corpo: { chave },
+    prefer: 'resolution=ignore-duplicates',
   });
   return Boolean(criadas?.length);
 }
@@ -42,8 +44,8 @@ async function idsDaBea(env) {
 }
 
 async function mensagem(env, id, podeCliente) {
-  const [m] = (await rest(env,
-    `mensagens?select=id,cliente_id,conteudo_id,autor,tipo,texto,pedido_ajuste,so_bea,apagada_em&id=eq.${id}`)) ?? [];
+  const [m] =
+    (await rest(env, `mensagens?select=id,cliente_id,conteudo_id,autor,tipo,texto,pedido_ajuste,so_bea,apagada_em&id=eq.${id}`)) ?? [];
   if (!m || m.so_bea || m.apagada_em || !podeCliente(m.cliente_id)) return 0;
 
   const [[cliente], conteudo] = await Promise.all([
@@ -59,7 +61,11 @@ async function mensagem(env, id, podeCliente) {
     if (m.tipo === 'aprovacao') {
       aviso = { corpo: `✦ Aprovou ${titulo}`, url: `/admin/conteudo/?id=${m.conteudo_id}`, tag: `conteudo-${m.conteudo_id}` };
     } else if (m.pedido_ajuste) {
-      aviso = { corpo: `Pediu ajuste em ${titulo}: ${previa(m)}`, url: `/admin/mensagens/?cliente=${cliente.id}`, tag: `conversa-${cliente.id}` };
+      aviso = {
+        corpo: `Pediu ajuste em ${titulo}: ${previa(m)}`,
+        url: `/admin/mensagens/?cliente=${cliente.id}`,
+        tag: `conversa-${cliente.id}`,
+      };
     } else {
       aviso = { corpo: previa(m), url: `/admin/mensagens/?cliente=${cliente.id}`, tag: `conversa-${cliente.id}` };
     }
@@ -70,7 +76,10 @@ async function mensagem(env, id, podeCliente) {
   // Para o cliente (com login ativo): o título é "BeaCreative".
   if (!cliente.user_id || !cliente.login_ativo) return 0;
   return avisarUsuario(env, cliente.user_id, {
-    titulo: 'BeaCreative', corpo: previa(m), url: '/cliente/mensagens/', tag: 'conversa',
+    titulo: 'BeaCreative',
+    corpo: previa(m),
+    url: '/cliente/mensagens/',
+    tag: 'conversa',
   });
 }
 
@@ -97,15 +106,23 @@ async function prazos(env, podeCliente) {
   const hoje = new Date(Date.now() - BRASILIA_MS);
   const inicio = new Date(Date.UTC(hoje.getUTCFullYear(), hoje.getUTCMonth(), hoje.getUTCDate() + 1) + BRASILIA_MS);
   const fim = new Date(inicio.getTime() + 24 * 60 * 60 * 1000);
-  const lista = (await rest(env, 'conteudos?select=id,titulo,cliente_id,prazo_aprovacao'
-    + `&status=eq.em_aprovacao&prazo_aprovacao=gte.${inicio.toISOString()}&prazo_aprovacao=lt.${fim.toISOString()}`)) ?? [];
+  const lista =
+    (await rest(
+      env,
+      'conteudos?select=id,titulo,cliente_id,prazo_aprovacao' +
+        `&status=eq.em_aprovacao&prazo_aprovacao=gte.${inicio.toISOString()}&prazo_aprovacao=lt.${fim.toISOString()}`,
+    )) ?? [];
 
   let enviados = 0;
   for (const c of lista.filter((x) => podeCliente(x.cliente_id))) {
     const [cliente] = (await rest(env, `clientes?select=user_id,login_ativo&id=eq.${c.cliente_id}`)) ?? [];
     if (!cliente?.user_id || !cliente.login_ativo) continue;
     if (!(await reservar(env, `prazo:${c.id}:${c.prazo_aprovacao}`))) continue;
-    const hora = new Date(c.prazo_aprovacao).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', timeZone: 'America/Sao_Paulo' });
+    const hora = new Date(c.prazo_aprovacao).toLocaleTimeString('pt-BR', {
+      hour: '2-digit',
+      minute: '2-digit',
+      timeZone: 'America/Sao_Paulo',
+    });
     enviados += await avisarUsuario(env, cliente.user_id, {
       titulo: 'BeaCreative',
       corpo: `O prazo para aprovar “${c.titulo}” vence amanhã às ${hora}.`,
@@ -123,7 +140,12 @@ export async function onRequestPost({ request, env, waitUntil }) {
   const { tipo, id } = (await request.json().catch(() => null)) ?? {};
   if (tipo !== 'prazos' && !UUID.test(id ?? '')) return responder(400, 'Evento inválido.');
 
-  const testes = new Set((env.PUSH_SO_CLIENTES ?? '').split(',').map((s) => s.trim()).filter(Boolean));
+  const testes = new Set(
+    (env.PUSH_SO_CLIENTES ?? '')
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean),
+  );
   const podeCliente = ehProducao(request) ? () => true : (clienteId) => testes.has(clienteId);
 
   const tarefa = {

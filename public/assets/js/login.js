@@ -21,7 +21,9 @@ if (erroGoogle) {
 // Já logado (inclusive voltando do Google)? Vai direto pra área certa.
 // Acesso suspenso: sai e explica. Se falhar, só fica na tela de login normalmente.
 try {
-  const { data: { session } } = await supabase.auth.getSession();
+  const {
+    data: { session },
+  } = await supabase.auth.getSession();
   if (session) {
     const destino = decidirDestino(await carregarPerfil(session.user.id));
     if (destino.rota) window.location.replace(destino.rota);

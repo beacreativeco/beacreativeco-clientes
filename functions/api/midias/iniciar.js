@@ -18,8 +18,11 @@ export async function onRequestPost({ request, env }) {
   if (!regra) return responder(400, 'Só entram arquivos já otimizados (JPG ou MP4).');
   if (!Number.isFinite(tamanho) || tamanho <= 0) return responder(400, 'Arquivo vazio.');
   if (tamanho > LIMITE_MB[regra.tipo] * 1024 * 1024) {
-    return responder(413, `Mesmo comprimido, o arquivo passou de ${LIMITE_MB[regra.tipo]} MB.`
-      + (regra.tipo === 'video' ? ' Encurte o vídeo ou deixe só no Drive.' : ''));
+    return responder(
+      413,
+      `Mesmo comprimido, o arquivo passou de ${LIMITE_MB[regra.tipo]} MB.` +
+        (regra.tipo === 'video' ? ' Encurte o vídeo ou deixe só no Drive.' : ''),
+    );
   }
 
   const [conteudo] = (await rest(env, `conteudos?select=id,status,na_vitrine&id=eq.${conteudoId}`)) ?? [];

@@ -38,8 +38,7 @@ iniciarPagina('admin', async () => {
   desenharAgenda(conteudos.data);
   ligarExclusao(c);
   // avisos-admin.js conta as não lidas (e reconta a cada mensagem nova).
-  window.addEventListener('mensagens-mudaram', (e) =>
-    marcarNaoLidas(document.getElementById('agenda'), e.detail));
+  window.addEventListener('mensagens-mudaram', (e) => marcarNaoLidas(document.getElementById('agenda'), e.detail));
 });
 
 function desenharAgenda(conteudos) {
@@ -48,22 +47,24 @@ function desenharAgenda(conteudos) {
   document.getElementById('agenda-vazia').hidden = conteudos.length > 0;
   agenda.hidden = conteudos.length === 0;
 
-  agenda.replaceChildren(...conteudos.map((item) => {
-    const li = modelo.content.firstElementChild.cloneNode(true);
-    li.dataset.id = item.id;
-    const data = diaEMes(item.data_prevista);
-    const situacao = SITUACOES[item.status];
+  agenda.replaceChildren(
+    ...conteudos.map((item) => {
+      const li = modelo.content.firstElementChild.cloneNode(true);
+      li.dataset.id = item.id;
+      const data = diaEMes(item.data_prevista);
+      const situacao = SITUACOES[item.status];
 
-    li.querySelector('.agenda-link').href = `/admin/conteudo/?id=${item.id}`;
-    li.querySelector('.agenda-dia').textContent = data ? data.dia : '–';
-    li.querySelector('.agenda-mes').textContent = data ? data.mes : 'sem data';
-    li.querySelector('.agenda-titulo').textContent = item.titulo;
-    li.querySelector('.agenda-formato').textContent = FORMATOS[item.formato];
-    const selo = li.querySelector('.situacao');
-    selo.textContent = situacao.texto;
-    selo.classList.add(situacao.classe);
-    return li;
-  }));
+      li.querySelector('.agenda-link').href = `/admin/conteudo/?id=${item.id}`;
+      li.querySelector('.agenda-dia').textContent = data ? data.dia : '–';
+      li.querySelector('.agenda-mes').textContent = data ? data.mes : 'sem data';
+      li.querySelector('.agenda-titulo').textContent = item.titulo;
+      li.querySelector('.agenda-formato').textContent = FORMATOS[item.formato];
+      const selo = li.querySelector('.situacao');
+      selo.textContent = situacao.texto;
+      selo.classList.add(situacao.classe);
+      return li;
+    }),
+  );
 }
 
 // ---------------------------------------------------------------- excluir
@@ -89,10 +90,11 @@ function ligarExclusao(c) {
   let resumo = null;
 
   const normalizar = (t) => t.trim().toLocaleLowerCase('pt-BR');
-  const pronto = () => Boolean(resumo)
-    && normalizar(campo.value) === normalizar(c.nome)
-    && (!resumo.vitrine.conteudos || Boolean(form.vitrine.value));
-  const atualizarBotao = () => { confirmar.disabled = !pronto(); };
+  const pronto = () =>
+    Boolean(resumo) && normalizar(campo.value) === normalizar(c.nome) && (!resumo.vitrine.conteudos || Boolean(form.vitrine.value));
+  const atualizarBotao = () => {
+    confirmar.disabled = !pronto();
+  };
 
   dialogo.querySelectorAll('[data-fechar]').forEach((b) => b.addEventListener('click', () => dialogo.close()));
   campo.addEventListener('input', atualizarBotao);
@@ -119,8 +121,8 @@ function ligarExclusao(c) {
       );
       if (daVitrine.conteudos) {
         document.getElementById('excluir-vitrine-titulo').textContent =
-          `${n(daVitrine.conteudos, 'conteúdo está', 'conteúdos estão')} na vitrine do site `
-          + `(${n(daVitrine.arquivos, 'arquivo', 'arquivos')}, ${formatarMb(daVitrine.mb)}). O que fazer?`;
+          `${n(daVitrine.conteudos, 'conteúdo está', 'conteúdos estão')} na vitrine do site ` +
+          `(${n(daVitrine.arquivos, 'arquivo', 'arquivos')}, ${formatarMb(daVitrine.mb)}). O que fazer?`;
         vitrine.hidden = false;
       }
       atualizarBotao();
@@ -139,14 +141,23 @@ function ligarExclusao(c) {
     try {
       const feito = await chamarServidor('/api/clientes/excluir', {
         metodo: 'POST',
-        corpo: { cliente_id: c.id, nome: campo.value, ...(resumo.vitrine.conteudos && { manter_vitrine: form.vitrine.value === 'manter' }) },
+        corpo: {
+          cliente_id: c.id,
+          nome: campo.value,
+          ...(resumo.vitrine.conteudos && { manter_vitrine: form.vitrine.value === 'manter' }),
+        },
       });
       // O aviso aparece na página Clientes, para onde a Bea volta.
       try {
-        sessionStorage.setItem('aviso-clientes', feito.arquivado
-          ? `${feito.nome} foi excluído. Os conteúdos da vitrine continuam lá.`
-          : `${feito.nome} foi excluído e liberou ${formatarMb(feito.mb)} no armazenamento.`);
-      } catch { /* sem sessionStorage: só não mostra o aviso */ }
+        sessionStorage.setItem(
+          'aviso-clientes',
+          feito.arquivado
+            ? `${feito.nome} foi excluído. Os conteúdos da vitrine continuam lá.`
+            : `${feito.nome} foi excluído e liberou ${formatarMb(feito.mb)} no armazenamento.`,
+        );
+      } catch {
+        /* sem sessionStorage: só não mostra o aviso */
+      }
       window.location.replace('/admin/');
     } catch (err) {
       mostrarErro(err.message);
@@ -169,6 +180,7 @@ function item(texto) {
 
 function formatarMb(mb) {
   if (mb < 0.1) return 'menos de 0,1 MB';
-  return mb >= 1024 ? `${(mb / 1024).toLocaleString('pt-BR', { maximumFractionDigits: 1 })} GB`
+  return mb >= 1024
+    ? `${(mb / 1024).toLocaleString('pt-BR', { maximumFractionDigits: 1 })} GB`
     : `${mb.toLocaleString('pt-BR', { maximumFractionDigits: 1 })} MB`;
 }

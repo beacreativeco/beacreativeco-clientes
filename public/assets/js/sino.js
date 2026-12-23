@@ -28,7 +28,8 @@ function botao(texto, classe) {
   return b;
 }
 
-const ICONE_SINO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2H4.5z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg>';
+const ICONE_SINO =
+  '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2H4.5z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg>';
 
 let area = 'cliente';
 
@@ -60,25 +61,19 @@ export function passosParaLiberar() {
   if (/Android/.test(ua)) {
     return jaInstalado()
       ? [
-        'Na tela inicial, toque e segure o ícone do BeaCreative e toque em “Informações do app” (ⓘ).',
-        'Toque em Notificações e ligue “Mostrar notificações”.',
-      ]
+          'Na tela inicial, toque e segure o ícone do BeaCreative e toque em “Informações do app” (ⓘ).',
+          'Toque em Notificações e ligue “Mostrar notificações”.',
+        ]
       : [
-        `Toque no ícone à esquerda do endereço (${site}) e depois em “Permissões” ou “Configurações do site”.`,
-        'Em Notificações, escolha “Permitir”.',
-      ];
+          `Toque no ícone à esquerda do endereço (${site}) e depois em “Permissões” ou “Configurações do site”.`,
+          'Em Notificações, escolha “Permitir”.',
+        ];
   }
   if (/Firefox/.test(ua)) {
-    return [
-      `Clique no ícone à esquerda do endereço (${site}).`,
-      'Em Permissões, tire o bloqueio de “Enviar notificações” (clique no ×).',
-    ];
+    return [`Clique no ícone à esquerda do endereço (${site}).`, 'Em Permissões, tire o bloqueio de “Enviar notificações” (clique no ×).'];
   }
   if (/Safari/.test(ua) && !/Chrome|Chromium|Edg/.test(ua)) {
-    return [
-      'No menu Safari, abra Ajustes e vá na aba Sites.',
-      `Em Notificações, ache ${site} e escolha “Permitir”.`,
-    ];
+    return ['No menu Safari, abra Ajustes e vá na aba Sites.', `Em Notificações, ache ${site} e escolha “Permitir”.`];
   }
   // Chrome e Edge no computador (também com o sistema instalado).
   return [
@@ -95,17 +90,29 @@ export function abrirComoLiberar() {
   fechar.setAttribute('aria-label', 'Fechar');
   const jaLiberei = botao('Já liberei', 'botao botao-compacto');
   const agoraNao = botao('Fechar', 'botao-secundario botao-compacto');
-  janelaLiberar = el('dialog', 'dialogo dialogo-pequeno',
-    el('header', 'dialogo-topo',
+  janelaLiberar = el(
+    'dialog',
+    'dialogo dialogo-pequeno',
+    el(
+      'header',
+      'dialogo-topo',
       el('span', 'dialogo-inicial', '✦'),
-      el('div', 'dialogo-titulos',
+      el(
+        'div',
+        'dialogo-titulos',
         el('h2', null, 'Liberar as notificações'),
-        el('p', 'dialogo-subtitulo', 'Elas estão bloqueadas neste navegador. Só você consegue liberar.')),
-      fechar),
-    el('div', 'dialogo-corpo',
+        el('p', 'dialogo-subtitulo', 'Elas estão bloqueadas neste navegador. Só você consegue liberar.'),
+      ),
+      fechar,
+    ),
+    el(
+      'div',
+      'dialogo-corpo',
       el('ol', 'liberar-passos', ...passosParaLiberar().map((p) => el('li', null, p))),
-      el('p', 'dica', 'Depois, volte aqui e toque em “Já liberei”.')),
-    el('div', 'dialogo-rodape', agoraNao, jaLiberei));
+      el('p', 'dica', 'Depois, volte aqui e toque em “Já liberei”.'),
+    ),
+    el('div', 'dialogo-rodape', agoraNao, jaLiberei),
+  );
   janelaLiberar.setAttribute('aria-label', 'Como liberar as notificações');
   document.body.append(janelaLiberar);
   const sair = () => janelaLiberar.close();
@@ -113,7 +120,7 @@ export function abrirComoLiberar() {
   agoraNao.addEventListener('click', sair);
   janelaLiberar.addEventListener('close', () => janelaLiberar.remove());
   jaLiberei.addEventListener('click', async () => {
-    if (('Notification' in window) && Notification.permission === 'denied') {
+    if ('Notification' in window && Notification.permission === 'denied') {
       avisar('Ainda está bloqueado. Confira os passos; às vezes é preciso recarregar a página depois de liberar.', 'erro');
       return;
     }
@@ -127,15 +134,21 @@ export function abrirComoLiberar() {
 const OFERTA = {
   'pode-ativar': {
     texto: 'Ative as notificações para saber na hora quando chegar conteúdo ou mensagem.',
-    acao: 'Ativar notificações', curta: 'Ativar', fazer: ativarAgora,
+    acao: 'Ativar notificações',
+    curta: 'Ativar',
+    fazer: ativarAgora,
   },
   bloqueado: {
     texto: 'As notificações estão bloqueadas neste navegador.',
-    acao: 'Como liberar', curta: 'Como liberar', fazer: abrirComoLiberar,
+    acao: 'Como liberar',
+    curta: 'Como liberar',
+    fazer: abrirComoLiberar,
   },
   'instalar-iphone': {
     texto: 'No iPhone, as notificações chegam com o sistema instalado na tela de início.',
-    acao: 'Como instalar', curta: 'Como instalar', fazer: instalarAgora,
+    acao: 'Como instalar',
+    curta: 'Como instalar',
+    fazer: instalarAgora,
   },
 };
 
@@ -146,18 +159,26 @@ async function carregarNovidades() {
   if (area === 'admin') {
     const { data, error } = await supabase.rpc('conversas_por_cliente');
     if (error) throw error;
-    const itens = data.filter((c) => c.nao_lidas > 0).map((c) => ({
-      titulo: c.cliente_nome,
-      detalhe: c.tipo === 'aprovacao' && c.conteudo_titulo ? `✦ Aprovou “${c.conteudo_titulo}”`
-        : c.pedido_ajuste && c.conteudo_titulo ? `Pediu ajuste em “${c.conteudo_titulo}”`
-          : `${c.nao_lidas} ${c.nao_lidas === 1 ? 'mensagem nova' : 'mensagens novas'}`,
-      href: `/admin/mensagens/?cliente=${c.cliente_id}`,
-    }));
+    const itens = data
+      .filter((c) => c.nao_lidas > 0)
+      .map((c) => ({
+        titulo: c.cliente_nome,
+        detalhe:
+          c.tipo === 'aprovacao' && c.conteudo_titulo
+            ? `✦ Aprovou “${c.conteudo_titulo}”`
+            : c.pedido_ajuste && c.conteudo_titulo
+              ? `Pediu ajuste em “${c.conteudo_titulo}”`
+              : `${c.nao_lidas} ${c.nao_lidas === 1 ? 'mensagem nova' : 'mensagens novas'}`,
+        href: `/admin/mensagens/?cliente=${c.cliente_id}`,
+      }));
     return { itens, total: data.reduce((soma, c) => soma + c.nao_lidas, 0), mais: '/admin/mensagens/' };
   }
   const [naoLidas, esperando] = await Promise.all([
     supabase.rpc('conversas_nao_lidas'),
-    supabase.from('conteudos').select('id, titulo, prazo_aprovacao').eq('status', 'em_aprovacao')
+    supabase
+      .from('conteudos')
+      .select('id, titulo, prazo_aprovacao')
+      .eq('status', 'em_aprovacao')
       .order('prazo_aprovacao', { ascending: true, nullsFirst: false }),
   ]);
   if (naoLidas.error) throw naoLidas.error;
@@ -165,7 +186,11 @@ async function carregarNovidades() {
   const mensagens = naoLidas.data.reduce((soma, c) => soma + c.quantidade, 0);
   const itens = [];
   if (mensagens) {
-    itens.push({ titulo: 'BeaCreative', detalhe: `${mensagens} ${mensagens === 1 ? 'mensagem nova' : 'mensagens novas'}`, href: '/cliente/mensagens/' });
+    itens.push({
+      titulo: 'BeaCreative',
+      detalhe: `${mensagens} ${mensagens === 1 ? 'mensagem nova' : 'mensagens novas'}`,
+      href: '/cliente/mensagens/',
+    });
   }
   for (const c of esperando.data) {
     itens.push({ titulo: c.titulo, detalhe: 'Esperando sua aprovação', href: `/cliente/conteudo/?id=${c.id}` });
@@ -212,7 +237,10 @@ export function montarSino(qualArea) {
     oferta.hidden = !o;
     if (o) {
       const b = botao(o.acao, 'botao botao-compacto');
-      b.addEventListener('click', () => { fechar(); o.fazer(); });
+      b.addEventListener('click', () => {
+        fechar();
+        o.fazer();
+      });
       oferta.replaceChildren(el('p', null, o.texto), b);
     }
 
@@ -222,11 +250,13 @@ export function montarSino(qualArea) {
     } catch (err) {
       console.error(err);
     }
-    lista.replaceChildren(...novidades.itens.map((i) => {
-      const a = el('a', 'sino-item', el('strong', null, i.titulo), el('span', null, i.detalhe));
-      a.href = i.href;
-      return el('li', null, a);
-    }));
+    lista.replaceChildren(
+      ...novidades.itens.map((i) => {
+        const a = el('a', 'sino-item', el('strong', null, i.titulo), el('span', null, i.detalhe));
+        a.href = i.href;
+        return el('li', null, a);
+      }),
+    );
     vazio.hidden = novidades.itens.length > 0;
     verTudo.href = novidades.mais;
 
@@ -254,21 +284,31 @@ export function montarSino(qualArea) {
     if (voltarFoco) sino.focus();
   }
   sino.addEventListener('click', () => (painel.hidden ? abrir() : fechar()));
-  document.addEventListener('click', (e) => { if (!caixa.contains(e.target)) fechar(); });
-  painel.addEventListener('keydown', (e) => { if (e.key === 'Escape') fechar(true); });
+  document.addEventListener('click', (e) => {
+    if (!caixa.contains(e.target)) fechar();
+  });
+  painel.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') fechar(true);
+  });
 
   // Recontam: mensagem nova ou lida (avisos-admin.js / avisos-cliente.js), ativar ou
   // desligar, e a volta para a aba (a pessoa pode ter liberado a permissão no navegador).
   const redesenhar = () => desenhar().catch(console.error);
   for (const evento of ['mensagens-mudaram', 'conversa-lida', 'notificacoes-mudaram']) window.addEventListener(evento, redesenhar);
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) redesenhar(); });
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) redesenhar();
+  });
   redesenhar();
 }
 
 // ---------------------------------------------------------------- faixa (telas iniciais)
 
 function lerAte() {
-  try { return Number(localStorage.getItem(CHAVE_FAIXA)) || 0; } catch { return 0; }
+  try {
+    return Number(localStorage.getItem(CHAVE_FAIXA)) || 0;
+  } catch {
+    return 0;
+  }
 }
 
 export function montarFaixa(qualArea) {
@@ -290,7 +330,11 @@ export function montarFaixa(qualArea) {
     fazer.addEventListener('click', () => o.fazer());
     const agoraNao = botao('Agora não', 'botao-link');
     agoraNao.addEventListener('click', () => {
-      try { localStorage.setItem(CHAVE_FAIXA, String(Date.now() + UM_DIA)); } catch { /* sem armazenamento: só some agora */ }
+      try {
+        localStorage.setItem(CHAVE_FAIXA, String(Date.now() + UM_DIA));
+      } catch {
+        /* sem armazenamento: só some agora */
+      }
       faixa.hidden = true;
     });
     const sinoIcone = el('span', 'faixa-notificacoes-icone');
@@ -299,7 +343,9 @@ export function montarFaixa(qualArea) {
   }
   const redesenhar = () => desenhar().catch(console.error);
   window.addEventListener('notificacoes-mudaram', redesenhar);
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) redesenhar(); });
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) redesenhar();
+  });
   redesenhar();
 }
 
@@ -332,7 +378,9 @@ export function itemNotificacoes(fecharMenu, linkPerfil) {
     else OFERTA[situacao]?.fazer();
   });
   window.addEventListener('notificacoes-mudaram', () => desenhar().catch(console.error));
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) desenhar().catch(console.error); });
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) desenhar().catch(console.error);
+  });
   desenhar().catch(console.error);
   return item;
 }

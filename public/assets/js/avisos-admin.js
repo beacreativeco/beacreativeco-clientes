@@ -11,7 +11,8 @@ export async function iniciarAvisosAdmin() {
   await recontar();
   window.addEventListener('conversa-lida', () => recontar());
 
-  supabase.channel('avisos-admin')
+  supabase
+    .channel('avisos-admin')
     .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'mensagens' }, async ({ new: m }) => {
       await recontar();
       if (m.autor !== 'cliente') return;
@@ -54,19 +55,27 @@ async function avisarMensagem(m) {
   ]);
   const quem = cliente.data?.nome ?? 'Cliente';
   const titulo = conteudo.data?.titulo ? ` em "${conteudo.data.titulo}"` : '';
-  const resumo = m.tipo === 'aprovacao' ? `${quem} aprovou${titulo}.`
-    : m.pedido_ajuste ? `${quem} pediu ajuste${titulo}.`
-    : `Nova mensagem de ${quem}${titulo}.`;
+  const resumo =
+    m.tipo === 'aprovacao'
+      ? `${quem} aprovou${titulo}.`
+      : m.pedido_ajuste
+        ? `${quem} pediu ajuste${titulo}.`
+        : `Nova mensagem de ${quem}${titulo}.`;
   const destino = `/admin/mensagens/?cliente=${m.cliente_id}`;
 
   avisar(resumo, 'ok', destino);
 
   // Aba em segundo plano: notificação do navegador. Com o push ativado neste aparelho, quem
   // avisa é o push (chega até com o sistema fechado): aqui não, para não sair em dobro.
-  const comPush = await navigator.serviceWorker?.getRegistration('/')
-    .then((r) => r?.pushManager.getSubscription()).catch(() => null);
+  const comPush = await navigator.serviceWorker
+    ?.getRegistration('/')
+    .then((r) => r?.pushManager.getSubscription())
+    .catch(() => null);
   if (document.hidden && !comPush && 'Notification' in window && Notification.permission === 'granted') {
     const n = new Notification('BeaCreative', { body: m.texto ? `${resumo}\n${m.texto.slice(0, 120)}` : resumo, tag: m.cliente_id });
-    n.onclick = () => { window.focus(); location.href = destino; };
+    n.onclick = () => {
+      window.focus();
+      location.href = destino;
+    };
   }
 }

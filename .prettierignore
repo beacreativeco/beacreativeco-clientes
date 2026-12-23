@@ -5,3 +5,7 @@ test-results/
 package-lock.json
 supabase/
 *.md
+
+# HTML fica de fora por enquanto: as páginas mudam de lugar e de forma na etapa 3 (pastas do
+# front), e a formatação delas entra junto, num commit próprio.
+*.html
