@@ -9,8 +9,7 @@
 //
 // Regras: só com o acesso suspenso, ou de quem nunca teve login; e o nome digitado precisa
 // bater com o do cadastro. O Trello não é tocado (os cartões são da Bea).
-import { responder, UUID } from '../../_lib/http.js';
-import { exigirAdmin } from '../../_lib/auth.js';
+import { rota, ErroHttp } from '../../_lib/http.js';
 import { rest, cabecalhosServidor } from '../../_lib/banco.js';
 import { PASTAS, CHAVE_PERFIL, chaveDaUrl } from '../../_lib/integracoes/armazenamento/midias.js';
 
@@ -49,14 +48,12 @@ const chavesDaConversa = (env, clienteId) => chavesComPrefixo(env, `conversa/${c
 
 const mb = (bytes) => Math.round((bytes / 1024 / 1024) * 100) / 100;
 
-export async function onRequestGet({ request, env }) {
-  const { resposta } = await exigirAdmin(request, env);
-  if (resposta) return resposta;
-  const clienteId = new URL(request.url).searchParams.get('cliente_id');
-  if (!clienteId || !UUID.test(clienteId)) return responder(400, 'Cliente inválido.');
+const CLIENTE = { cliente_id: ['uuid', 'Cliente inválido.'] };
 
+// Sem MIDIAS o resumo sai com zero arquivos (não é erro).
+export const onRequestGet = rota({ login: 'admin', query: CLIENTE }, async ({ env, query: { cliente_id: clienteId } }) => {
   const { cliente, conteudos, naVitrine } = await carregar(env, clienteId);
-  if (!cliente) return responder(404, 'Cliente não encontrado.');
+  if (!cliente) throw new ErroHttp(404, 'Cliente não encontrado.');
 
   // Separado: os da vitrine dependem da escolha da Bea (manter ou apagar junto).
   const daVitrine = new Set(naVitrine.map((c) => c.id));
@@ -74,35 +71,30 @@ export async function onRequestGet({ request, env }) {
     soma.comuns.bytes += o.size;
   }
   const pronto = ({ bytes, ...resto }) => ({ ...resto, mb: mb(bytes) });
-  return responder(200, null, {
+  return {
     nome: cliente.nome,
     pode: podeExcluir(cliente),
     comuns: pronto(soma.comuns),
     vitrine: pronto(soma.vitrine),
-  });
-}
+  };
+});
 
-export async function onRequestPost({ request, env }) {
-  const { resposta } = await exigirAdmin(request, env);
-  if (resposta) return resposta;
-  if (!env.MIDIAS) return responder(500, 'Armazenamento de arquivos não configurado.');
-
-  const corpo = await request.json().catch(() => null);
-  const clienteId = corpo?.cliente_id;
-  if (!clienteId || !UUID.test(clienteId)) return responder(400, 'Cliente inválido.');
-
+// MIDIAS conferido depois do login (como sempre foi aqui): quem não é admin não fica sabendo da configuração.
+export const onRequestPost = rota({ login: 'admin', corpo: CLIENTE }, async ({ env, corpo }) => {
+  if (!env.MIDIAS) throw new ErroHttp(500, 'Armazenamento de arquivos não configurado.');
+  const clienteId = corpo.cliente_id;
   const { cliente, conteudos, naVitrine } = await carregar(env, clienteId);
-  if (!cliente) return responder(404, 'Cliente não encontrado.');
-  if (!podeExcluir(cliente)) return responder(409, 'Suspenda o acesso do cliente antes de excluir.');
+  if (!cliente) throw new ErroHttp(404, 'Cliente não encontrado.');
+  if (!podeExcluir(cliente)) throw new ErroHttp(409, 'Suspenda o acesso do cliente antes de excluir.');
   const normalizar = (t) =>
     String(t ?? '')
       .trim()
       .toLocaleLowerCase('pt-BR');
   if (normalizar(corpo.nome) !== normalizar(cliente.nome)) {
-    return responder(400, 'O nome digitado não confere com o do cliente.');
+    throw new ErroHttp(400, 'O nome digitado não confere com o do cliente.');
   }
   if (naVitrine.length && typeof corpo.manter_vitrine !== 'boolean') {
-    return responder(400, 'Escolha se os conteúdos da vitrine ficam ou são apagados.');
+    throw new ErroHttp(400, 'Escolha se os conteúdos da vitrine ficam ou são apagados.');
   }
   const manter = naVitrine.length > 0 && corpo.manter_vitrine === true;
   const ficam = new Set(manter ? naVitrine.map((c) => c.id) : []);
@@ -143,7 +135,7 @@ export async function onRequestPost({ request, env }) {
     });
     if (!resp.ok && resp.status !== 404) {
       console.error('excluir login', resp.status, await resp.text());
-      return responder(502, 'Os conteúdos foram apagados, mas o login não. Tente excluir de novo.');
+      throw new ErroHttp(502, 'Os conteúdos foram apagados, mas o login não. Tente excluir de novo.');
     }
   }
 
@@ -168,12 +160,12 @@ export async function onRequestPost({ request, env }) {
     await rest(env, `clientes?id=eq.${clienteId}`, { metodo: 'DELETE', retornar: false });
   }
 
-  return responder(200, null, {
+  return {
     nome: cliente.nome,
     conteudos: apagar.length,
     vitrine: ficam.size,
     arquivos,
     mb: mb(bytes),
     arquivado: manter,
-  });
-}
+  };
+});
