@@ -1,2 +1,25 @@
+# Texto sempre com LF, no repositório e na pasta de trabalho (mesmo no Windows com autocrlf).
+* text=auto eol=lf
+
 # Hooks rodam no sh: sempre LF, mesmo em clone no Windows.
 .githooks/* text eol=lf
+
+# Binários: sem conversão nem diff de texto.
+*.png binary
+*.ico binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.avif binary
+*.mp4 binary
+*.webm binary
+*.m4a binary
+*.mp3 binary
+*.woff binary
+*.woff2 binary
+*.ttf binary
+*.otf binary
+*.pdf binary
+*.zip binary
+*.age binary

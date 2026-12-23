@@ -230,8 +230,9 @@ npm run formatar           # Prettier: reescreve os arquivos no estilo
   globais de service worker), Workers em `functions/`, Node em `testes/`, `e2e/` e `*.config.js`.
   Só problemas; estilo é com o Prettier.
 - **Prettier** (`.prettierrc.json`): imita o código atual (aspas simples, ponto e vírgula,
-  2 espaços, vírgula no fim de listas quebradas, `(x) =>`, linha até 140). `endOfLine: auto`
-  porque no Windows o Git entrega os arquivos com CRLF. Fora do Prettier (`.prettierignore`):
+  2 espaços, vírgula no fim de listas quebradas, `(x) =>`, linha até 140). `endOfLine: lf`:
+  o `.gitattributes` (`* text=auto eol=lf`) faz o Git gravar e entregar tudo em LF, inclusive no
+  Windows; binários (imagens, vídeos, fontes) marcados como `binary`. Fora do Prettier (`.prettierignore`):
   Markdown (o `CHANGELOG.md` é lido pela janela "Sobre" e os docs são escritos à mão),
   `supabase/` e o `package-lock.json`.
 - **`jsconfig.json`**: faz o VS Code entender os módulos (ir para a definição, autocompletar),
