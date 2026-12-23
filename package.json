@@ -4,6 +4,7 @@
   "type": "module",
   "description": "Ferramentas de desenvolvimento (testes, Playwright, ESLint, Prettier). O site não tem build: nada daqui vai para public/.",
   "scripts": {
+    "prepare": "git config core.hooksPath .githooks || exit 0",
     "testes": "node --test \"testes/*.test.js\"",
     "e2e": "playwright test",
     "lint": "eslint .",

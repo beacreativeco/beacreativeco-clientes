@@ -258,4 +258,5 @@ npm run formatar           # Prettier: reescreve os arquivos no estilo
   mão antes de cada subida para produção (CLAUDE.md).
 - **Lint reprova o workflow**: qualquer problema do `npm run lint` deixa o CI vermelho.
 - O hook `.githooks/pre-commit` continua valendo localmente (barra chaves e roda os testes
-  sem banco). Em clone novo: `git config core.hooksPath .githooks`.
+  sem banco). Em clone novo, o `npm install` liga o hook sozinho (script `prepare`, que roda
+  `git config core.hooksPath .githooks`).
