@@ -1,6 +1,6 @@
 import { supabase, chamarServidor } from './supabase.js';
 import { sair } from './auth.js';
-import { iniciarPagina, avisar, montarTrilha } from './ui.js';
+import { iniciarPagina, montarTrilha } from './ui.js';
 import { FORMATOS, SITUACOES, diaEMes, parametro, marcarNaoLidas } from './conteudos.js';
 
 const clienteId = parametro('id');

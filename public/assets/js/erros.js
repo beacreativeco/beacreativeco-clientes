@@ -28,7 +28,8 @@ export function limpar(valor, fundo = 0) {
 
 /** Evento pronto para sair: sem usuário, sem cookies, só o navegador nos cabeçalhos. */
 export function prepararEvento(evento) {
-  const { user, ...resto } = evento;
+  const resto = { ...evento };
+  delete resto.user;
   if (resto.request) {
     const agente = resto.request.headers?.['User-Agent'];
     resto.request = { ...resto.request, cookies: undefined, headers: agente ? { 'User-Agent': agente } : undefined };

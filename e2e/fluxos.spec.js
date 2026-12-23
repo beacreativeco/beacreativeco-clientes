@@ -54,6 +54,8 @@ async function entrar(page, { email, senha }, area) {
 // JPEG feito pelo próprio navegador (o sistema otimiza antes de subir, como faz com a Bea).
 async function imagemJpeg(page) {
   const base64 = await page.evaluate(() => {
+    // Roda dentro do navegador (page.evaluate), onde document existe; o resto do arquivo é Node.
+    // eslint-disable-next-line no-undef
     const c = Object.assign(document.createElement('canvas'), { width: 400, height: 500 });
     const g = c.getContext('2d');
     g.fillStyle = '#7B85CE';

@@ -23,11 +23,8 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      # Provisório: o código ainda tem problemas de lint (ARQUITETURA.md, "Lint e formatação").
-      # Tirar o continue-on-error quando o `npm run lint` passar limpo.
       - name: Lint
         run: npm run lint
-        continue-on-error: true
       - name: Testes sem banco
         run: node --test "testes/*.test.js"
         env:

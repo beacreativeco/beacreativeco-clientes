@@ -22,6 +22,8 @@ const psql = (args, input) => execFileSync(PSQL, [...ANTES, URL_BACKUP, '-X', '-
 // A mensagem do execFileSync traz o comando inteiro, com a URL (e a senha): só sai o erro do psql.
 const sql = (consulta) => {
   try { return psql(['-A', '-t', '-c', consulta]); } catch (e) {
+    // Sem { cause: e } de propósito: a causa traria a URL com a senha (ver o comentário acima).
+    // eslint-disable-next-line preserve-caught-error
     throw new Error(`psql falhou: ${String(e.stderr ?? '').replace(/\r/g, '').trim() || `código ${e.status}`}`);
   }
 };

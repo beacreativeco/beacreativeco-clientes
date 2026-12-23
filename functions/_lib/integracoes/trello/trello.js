@@ -54,7 +54,7 @@ const DATA = /^(\d{1,2})\/(\d{1,2})(?:\/(\d{2}|\d{4}))?$/;
 const SEPARADORES = /\s+[·|•–—-]\s+|\s*·\s*/;
 
 // Espaços invisíveis que a Bea usa nos cartões separadores.
-const limpar = (texto) => texto.replace(/[​-‍⁠﻿]/g, '').replace(/\s+/g, ' ').trim();
+const limpar = (texto) => texto.replace(/[\u200B-\u200D\u2060\uFEFF]/g, '').replace(/\s+/g, ' ').trim();
 
 /** Cartão separador de semana (sem título, ou só "."). */
 export function ehSeparador(nome) {

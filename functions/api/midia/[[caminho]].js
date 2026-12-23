@@ -27,7 +27,7 @@ async function entregar({ request, env, params }, comCorpo) {
     objeto = comCorpo
       ? await env.MIDIAS.get(chave, { range: trecho ?? undefined, onlyIf: request.headers })
       : await env.MIDIAS.head(chave);
-  } catch (err) {
+  } catch {
     // Trecho além do fim do arquivo: o R2 lança erro em vez de responder.
     const info = await env.MIDIAS.head(chave);
     if (!info) return new Response('Arquivo não encontrado.', { status: 404 });

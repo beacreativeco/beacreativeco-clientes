@@ -238,8 +238,9 @@ npm run formatar           # Prettier: reescreve os arquivos no estilo
   inclusive os imports absolutos `/assets/js/...`. `checkJs` está **desligado**: a checagem de
   tipos entra aos poucos, arquivo por arquivo, com `// @ts-check` no topo de cada um, nas
   próximas etapas.
-- **Ainda não aplicados**: o código atual tem problemas de lint e não está no formato do
-  Prettier. A formatação geral e as correções entram num commit próprio, sem nada misturado.
+- **Lint limpo**: `npm run lint` passa sem nenhum problema, e o CI reprova se aparecer algum.
+  Exceção pontual só com `// eslint-disable-next-line <regra>` e um comentário dizendo o porquê.
+- **Prettier ainda não aplicado**: a formatação geral entra num commit próprio, sem nada misturado.
 
 ## CI (GitHub Actions)
 
@@ -249,8 +250,6 @@ npm run formatar           # Prettier: reescreve os arquivos no estilo
 - Os testes que precisam do banco de dev (`rls.test.js`, `backup.test.js`) e o Playwright
   ficam **fora**: o CI não tem `.dev.vars` nem segredo nenhum. Eles continuam sendo rodados à
   mão antes de cada subida para produção (CLAUDE.md).
-- **O passo de lint está com `continue-on-error: true`**, provisório: enquanto houver
-  problemas de lint, ele aparece com aviso mas não reprova o workflow. Quando o
-  `npm run lint` passar limpo, tirar essa linha.
+- **Lint reprova o workflow**: qualquer problema do `npm run lint` deixa o CI vermelho.
 - O hook `.githooks/pre-commit` continua valendo localmente (barra chaves e roda os testes
   sem banco). Em clone novo: `git config core.hooksPath .githooks`.

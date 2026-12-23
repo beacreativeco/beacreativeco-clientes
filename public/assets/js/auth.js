@@ -56,7 +56,7 @@ export async function entrar(email, senha) {
   } catch (err) {
     console.error(err);
     await supabase.auth.signOut();
-    throw new Error('Não foi possível carregar seu acesso. Confira sua internet e tente de novo.');
+    throw new Error('Não foi possível carregar seu acesso. Confira sua internet e tente de novo.', { cause: err });
   }
 
   const destino = decidirDestino(perfil);

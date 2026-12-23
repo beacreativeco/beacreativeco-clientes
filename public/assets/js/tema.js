@@ -11,7 +11,7 @@
 
   function ler() {
     var v = memoria;
-    try { v = localStorage.getItem(CHAVE) || memoria; } catch (e) { /* usa a memória */ }
+    try { v = localStorage.getItem(CHAVE) || memoria; } catch { /* usa a memória */ }
     return v === 'claro' || v === 'escuro' ? v : 'aparelho';
   }
 
@@ -49,7 +49,7 @@
       try {
         if (valor === 'aparelho') localStorage.removeItem(CHAVE);
         else localStorage.setItem(CHAVE, valor);
-      } catch (e) { /* sem armazenamento: vale só nesta página */ }
+      } catch { /* sem armazenamento: vale só nesta página */ }
       return aplicar();
     },
   };
