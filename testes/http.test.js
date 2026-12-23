@@ -148,14 +148,14 @@ test('rota: login como função roda depois de validar e recebe a query', async 
         return query.id.startsWith('0') ? { usuario: { id: 'u' } } : { resposta: new Response('{"erro":"sem acesso"}', { status: 403 }) };
       },
     },
-    ({ usuario }) => ({ id: usuario.id }),
+    ({ usuario, acesso }) => ({ id: usuario.id, acesso }),
   );
   assert.equal((await chamar(fn, { query: '?id=x' })).status, 400);
   assert.deepEqual(vistos, [], 'com a query inválida o acesso nem é conferido');
   const negado = `?id=${'1'.repeat(8)}-1111-4111-8111-111111111111`;
   assert.equal((await chamar(fn, { query: negado })).status, 403);
   const liberado = `?id=${'0'.repeat(8)}-1111-4111-8111-111111111111`;
-  assert.deepEqual((await respostaDe(await chamar(fn, { query: liberado }))).corpo, { id: 'u' });
+  assert.deepEqual((await respostaDe(await chamar(fn, { query: liberado }))).corpo, { id: 'u', acesso: { usuario: { id: 'u' } } });
 });
 
 test('validar: a função do campo recebe o objeto inteiro', () => {

@@ -6,7 +6,7 @@
 // Cada evento é reservado em push_eventos antes de enviar: o banco chama a produção e o
 // Preview, e só o primeiro envia. Fora da produção, só clientes de teste (PUSH_SO_CLIENTES,
 // ids separados por vírgula): cliente de verdade só recebe aviso pela produção.
-import { responder, UUID } from '../../_lib/http.js';
+import { rota, responder, UUID } from '../../_lib/http.js';
 import { rest } from '../../_lib/banco.js';
 import { ehProducao } from '../../_lib/ambiente.js';
 import { avisarUsuario } from '../../_lib/integracoes/webpush.js';
@@ -133,7 +133,9 @@ async function prazos(env, podeCliente) {
   return enviados;
 }
 
-export async function onRequestPost({ request, env, waitUntil }) {
+// Sem login (quem chama é o banco): a proteção é o segredo, conferido antes de ler o corpo.
+// Por isso sem esquema na rota() (ela leria o corpo antes): as três primeiras checagens são as de sempre.
+export const onRequestPost = rota({ login: 'nenhum' }, async ({ request, env, waitUntil }) => {
   if (!env.PUSH_SEGREDO || !env.VAPID_PRIVATE_KEY) return responder(500, 'Notificações não configuradas no servidor.');
   if (!mesmoSegredo(request.headers.get('X-Push-Segredo'), env.PUSH_SEGREDO)) return responder(401, 'Segredo inválido.');
 
@@ -158,4 +160,4 @@ export async function onRequestPost({ request, env, waitUntil }) {
   // Responde logo ao banco; o envio continua depois da resposta.
   waitUntil(tarefa().catch((err) => console.error('push evento', tipo, id, err)));
   return responder(202, null, { ok: true });
-}
+});

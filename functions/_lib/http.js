@@ -23,6 +23,7 @@ export class ErroHttp extends Error {
 // Mensagem de cada configuração que falta (variável ou binding do Cloudflare).
 const FALTANDO = {
   MIDIAS: 'Armazenamento de arquivos não configurado.',
+  VAPID_PRIVATE_KEY: 'Notificações não configuradas no servidor (VAPID_PRIVATE_KEY).',
 };
 
 const TIPOS = {
@@ -60,11 +61,12 @@ export function validar(objeto, esquema, padrao) {
  * opcoes:
  *   login: 'admin' | 'usuario' | 'nenhum'   (obrigatório, para nenhuma rota ficar aberta sem querer)
  *          ou ({ request, env, corpo, query }) => { usuario } | { resposta }: acesso que depende do
- *          recurso pedido (ex.: a conversa); roda DEPOIS de validar o corpo e a query.
+ *          recurso pedido (ex.: a conversa); roda DEPOIS de validar o corpo e a query. O que ela
+ *          devolve chega ao tratar inteiro em `acesso` (ex.: onde gravar a foto do perfil).
  *   precisa: ['MIDIAS', …]                   configurações conferidas antes de tudo
  *   corpo / query: esquema (ver validar)     corpo JSON / parâmetros da URL
  *   invalido: 'mensagem'                     400 padrão do esquema
- * tratar({ request, env, usuario, corpo, query, params, waitUntil }) devolve um Response ou um
+ * tratar({ request, env, usuario, acesso, corpo, query, params, waitUntil }) devolve um Response ou um
  * objeto (vira 200 em JSON). ErroHttp vira o status dele; qualquer outro erro, 500 em JSON.
  */
 export function rota(opcoes, tratar) {
@@ -78,10 +80,12 @@ export function rota(opcoes, tratar) {
       }
 
       let usuario = null;
+      let acesso = null;
       if (login === 'admin' || login === 'usuario') {
         const r = await (login === 'admin' ? exigirAdmin : usuarioDaSessao)(request, env);
         if (r.resposta) return r.resposta;
         usuario = r.usuario;
+        acesso = r;
       }
 
       // Nome repetido na URL: fica o primeiro, como no searchParams.get().
@@ -99,9 +103,10 @@ export function rota(opcoes, tratar) {
         const r = await login({ request, env, corpo, query });
         if (r.resposta) return r.resposta;
         usuario = r.usuario ?? null;
+        acesso = r;
       }
 
-      const resultado = await tratar({ request, env, usuario, corpo, query, params, waitUntil });
+      const resultado = await tratar({ request, env, usuario, acesso, corpo, query, params, waitUntil });
       return resultado instanceof Response ? resultado : responder(200, null, resultado);
     } catch (err) {
       if (err instanceof ErroHttp) return responder(err.status, err.message);
