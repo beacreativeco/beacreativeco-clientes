@@ -82,7 +82,9 @@ export function rota(opcoes, tratar) {
         usuario = r.usuario;
       }
 
-      const query = Object.fromEntries(new URL(request.url).searchParams);
+      // Nome repetido na URL: fica o primeiro, como no searchParams.get().
+      const query = {};
+      for (const [nome, valor] of new URL(request.url).searchParams) if (!(nome in query)) query[nome] = valor;
       let corpo = null;
       if (esquemaCorpo) {
         const lido = await request.json().catch(() => null);
