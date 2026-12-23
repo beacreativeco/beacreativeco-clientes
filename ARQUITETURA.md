@@ -241,7 +241,12 @@ npm run formatar           # Prettier: reescreve os arquivos no estilo
   próximas etapas.
 - **Lint limpo**: `npm run lint` passa sem nenhum problema, e o CI reprova se aparecer algum.
   Exceção pontual só com `// eslint-disable-next-line <regra>` e um comentário dizendo o porquê.
-- **Prettier ainda não aplicado**: a formatação geral entra num commit próprio, sem nada misturado.
+- **Prettier aplicado** em JS e CSS (HTML fica para a etapa 3). `npm run formatar` antes de
+  commitar; o `npm run formatar:conferir` tem que dizer que está tudo no estilo.
+- **`git blame` sem os commits de formatação**: o `.git-blame-ignore-revs` lista os commits que só
+  mudaram formato (Prettier e quebra de linha). Uma vez por clone:
+  `git config blame.ignoreRevsFile .git-blame-ignore-revs`. O GitHub já usa o arquivo sozinho.
+  Novo commit só de formatação: acrescentar o hash completo no arquivo, num commit seguinte.
 
 ## CI (GitHub Actions)
 

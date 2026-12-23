@@ -1,0 +1,8 @@
+# Commits só de formatação: o git blame pula estes e mostra quem escreveu a linha de verdade.
+# Configurar uma vez por clone: git config blame.ignoreRevsFile .git-blame-ignore-revs
+
+# Formatação com Prettier, sem mudança de comportamento
+d44525a4cdd486bbaaa64eba454b2dd34a2f5429
+
+# Quebra de linha: LF em tudo (.gitattributes e Prettier)
+35656111e7e21134c22c1efa3d003cc9f0a62fee
