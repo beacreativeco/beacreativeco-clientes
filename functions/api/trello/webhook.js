@@ -3,6 +3,10 @@
 // Sem login (quem chama é o Trello): vale a assinatura X-Trello-Webhook, conferida com
 // TRELLO_API_SECRET. Responde na hora e sincroniza o quadro em seguida (waitUntil), porque o
 // Trello desiste se a resposta demora.
+// Pela rota() com login 'nenhum' e sem esquema: a rota não lê o corpo (a assinatura é conferida
+// sobre o texto cru) e as respostas em texto (503, 401, 400, 410) são as mesmas de sempre.
+// O HEAD fica fora da rota(): é só um 200 vazio.
+import { rota } from '../../_lib/http.js';
 import { rest } from '../../_lib/banco.js';
 import { webhookConfigurado, variaveisFaltando, assinaturaValida, acaoInteressa } from '../../_lib/integracoes/trello/webhook.js';
 import { sincronizarQuadro } from '../../_lib/integracoes/trello/sincronizar.js';
@@ -11,7 +15,7 @@ export function onRequestHead() {
   return new Response(null, { status: 200 });
 }
 
-export async function onRequestPost({ request, env, waitUntil }) {
+export const onRequestPost = rota({ login: 'nenhum' }, async ({ request, env, waitUntil }) => {
   // Só os nomes do que falta (estão no código, que é público), nunca valores.
   if (!webhookConfigurado(env)) {
     return new Response(`Webhook não configurado. Faltam no servidor: ${variaveisFaltando(env).join(', ')}.`, { status: 503 });
@@ -50,4 +54,4 @@ export async function onRequestPost({ request, env, waitUntil }) {
     );
   }
   return new Response(null, { status: 200 });
-}
+});
