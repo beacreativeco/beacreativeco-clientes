@@ -15,7 +15,7 @@ comportamento fica idêntico), na branch `dev`:
 | Etapa | O quê | Situação |
 | --- | --- | --- |
 | 0 | Rede de segurança: este arquivo, Prettier, ESLint, `jsconfig.json`, CI | feita |
-| 1 | Back: `rota()` e a nova `functions/_lib/` | em andamento: `_lib/` nova e `rota()` feitas; `midias/` migrado (piloto) |
+| 1 | Back: `rota()` e a nova `functions/_lib/` | feita (todos os endpoints na `rota()`, fora o `midia/[[caminho]]`, de propósito) |
 | 2 | Camada de dados no front (`dados/`) | — |
 | 3 | Pastas do front (`nucleo/`, `componentes/`, `paginas/`…) | — |
 | 4 | CSS em camadas (`@layer`) | — |
@@ -127,9 +127,9 @@ Fora de `assets/js/`: `public/sw.js` (service worker do PWA, sem cache; mostra o
 
 | Arquivo | O que faz | Quem usa |
 | --- | --- | --- |
-| `http.js` | `rota()` (caminho de todo endpoint), `ErroHttp`, `validar`, `responder` (JSON), `UUID`; importa `auth.js` | todas as rotas; `testes/http.test.js` |
-| `banco.js` | `cabecalhosServidor`, `rest` (Supabase com chave de serviço) | rotas, `auth.js`, integrações; `testes/banco-dev.js` |
-| `auth.js` | `usuarioDaSessao`, `exigirAdmin`, `exigirAcessoConversa`, `exigirAcessoConversaDoCliente` | rotas com login |
+| `http.js` | `rota()` (caminho de todo endpoint), `ErroHttp`, `validar`, `responder` (JSON), `UUID`; importa `auth.js` | todas as rotas (fora `midia/[[caminho]]`); `testes/http.test.js` |
+| `banco.js` | `cabecalhosServidor`, `rest` (Supabase com chave de serviço), `rpcComoUsuario` (função do banco com o login de quem pediu) | rotas, `auth.js`, integrações; `testes/banco-dev.js`, `testes/banco.test.js` |
+| `auth.js` | `tokenDaSessao`, `usuarioDaSessao`, `exigirAdmin`, `exigirAcessoConversa`, `exigirAcessoConversaDoCliente` | rotas com login |
 | `acesso.js` | `usuarioDoAuth`, `convitePendente` (conta no Supabase Auth e convite ainda não usado) | `convidar`, `clientes/acessos` |
 | `ambiente.js` | `ehProducao` (host), `bancoDeProducao`, hosts e URL do Supabase da produção | `convidar`, `erros/config`, `push/evento`, `trello/webhooks`, `trello.js`; testes |
 | `integracoes/armazenamento/midias.js` | Regras das chaves do R2 (pastas, tipos, limites, expiração) | rotas de mídia/conversa/perfil, `armazenamento.js`; `testes/midias.test.js` |
@@ -142,28 +142,43 @@ Fora de `assets/js/`: `public/sw.js` (service worker do PWA, sem cache; mostra o
 
 `functions/api/` (cada arquivo é uma rota; quem chama é o front, salvo indicação)
 
-| Rota | O que faz |
-| --- | --- |
-| `clientes/acessos.js` | GET quem tem o convite ainda pendente (para a lista de clientes mostrar "Reenviar") |
-| `clientes/excluir.js` | GET resumo / POST exclui um cliente de vez (R2, conteúdos, login) |
-| `conteudo/organizar.js` | Depois de mudar a situação: arquivos na pasta certa do R2 e cartão do Trello |
-| `conversa/apagar.js` | Apaga mensagem (com o login de quem pediu) e o arquivo do R2 |
-| `conversa/arquivo.js` | Sobe imagem/áudio da conversa |
-| `conversa/limpar.js` | Tira do R2 a pasta `conversa/` de um rascunho antes de excluir |
-| `convidar.js` | Convite do cliente (e-mail só no banco da produção; fora dele, link para copiar) |
-| `drive/chave.js` | Chave do Google Picker, só para a admin |
-| `erros/config.js` | DSN do Sentry, só em produção/Preview |
-| `midia/[[caminho]].js` | Entrega arquivos do R2 (Range, `?download=1`), sem login |
-| `midias/iniciar.js`, `parte.js`, `concluir.js`, `abortar.js` | Upload em partes |
-| `midias/excluir.js` | Apaga uma mídia (R2 + banco) |
-| `perfil/foto.js` | PUT/DELETE da foto de perfil |
-| `push/evento.js` | Chamado pelo banco (`pg_net`/`pg_cron`) com segredo: manda os pushes |
-| `push/teste.js` | Notificação de teste para os próprios aparelhos |
-| `trello/anexar.js` | Anexa mídia no cartão |
-| `trello/quadros.js` | Lista os quadros da Bea |
-| `trello/sincronizar.js` | Trello → sistema, todos os quadros |
-| `trello/webhook.js` | Recebe os avisos do Trello (assinatura conferida) |
-| `trello/webhooks.js` | Cria/remove os webhooks (só produção) |
+Login: **admin** (`exigirAdmin`), **usuário** (qualquer sessão válida), **função** (acesso que depende do
+recurso, conferido depois de validar a entrada) ou **nenhum** (sempre com outra proteção, na coluna ao lado).
+
+| Rota | O que faz | Login | Proteção extra | `rota()` |
+| --- | --- | --- | --- | --- |
+| `clientes/acessos.js` | GET quem tem o convite ainda pendente (para a lista de clientes mostrar "Reenviar") | admin | — | sim |
+| `clientes/excluir.js` | GET resumo / POST exclui um cliente de vez (R2, conteúdos, login) | admin | POST: só suspenso (ou sem login) e com o nome digitado | sim |
+| `conteudo/organizar.js` | Depois de mudar a situação: arquivos na pasta certa do R2 e cartão do Trello | função: `exigirAcessoConversa` (admin ou cliente dono, fora do rascunho) | — | sim |
+| `conversa/apagar.js` | Apaga mensagem e o arquivo do R2 | usuário | a função `apagar_mensagem` roda com o login da pessoa (`rpcComoUsuario`) | sim |
+| `conversa/arquivo.js` | Sobe imagem/áudio da conversa | função: `exigirAcessoConversa` / `…DoCliente` | — | sim |
+| `conversa/limpar.js` | Tira do R2 a pasta `conversa/` de um rascunho antes de excluir | admin | — | sim |
+| `convidar.js` | Convite do cliente (e-mail só no banco da produção; fora dele, link para copiar) | admin | — | sim |
+| `drive/chave.js` | Chave do Google Picker | admin | — | sim |
+| `erros/config.js` | DSN do Sentry | nenhum | público de propósito: o DSN só sai na produção e no Preview | sim |
+| `midia/[[caminho]].js` | Entrega arquivos do R2 (Range, `?download=1`) | nenhum | chave impossível de adivinhar (decisão no CLAUDE.md) | **não** (ver abaixo) |
+| `midias/iniciar.js`, `parte.js`, `concluir.js`, `abortar.js` | Upload em partes | admin | — | sim |
+| `midias/excluir.js` | Apaga uma mídia (R2 + banco) | admin | — | sim |
+| `perfil/foto.js` | PUT/DELETE da foto de perfil | função: `donoDaFoto` (admin ou cliente ativo) | — | sim |
+| `push/evento.js` | Manda os pushes; quem chama é só o banco (`pg_net`/`pg_cron`, por `push_destinos`) | nenhum | segredo `X-Push-Segredo` = `PUSH_SEGREDO` (tempo constante), antes de ler o corpo | sim |
+| `push/teste.js` | Notificação de teste para os próprios aparelhos | usuário | — | sim |
+| `trello/anexar.js` | Anexa mídia no cartão | admin | fora da produção, só quadros de teste | sim |
+| `trello/quadros.js` | Lista os quadros da Bea | admin | — | sim |
+| `trello/sincronizar.js` | Trello → sistema, todos os quadros | admin | — | sim |
+| `trello/webhook.js` | Recebe os avisos do Trello | nenhum | assinatura `X-Trello-Webhook` (HMAC com `TRELLO_API_SECRET`); o HEAD (200 vazio) fica fora da `rota()` | sim (POST) |
+| `trello/webhooks.js` | Cria/remove os webhooks | admin | só faz algo na produção | sim |
+
+**Fora da `rota()`, de propósito:**
+- `midia/[[caminho]].js`: entrega arquivos (Range 206/416, 304, HEAD sem corpo, cache longo) e os
+  erros dele são texto, não JSON. Sem login e sem corpo, a `rota()` não acrescentaria nada e mudaria
+  as respostas de erro.
+- `trello/webhook.js` HEAD: só responde 200 vazio (o Trello confere que o endereço existe).
+
+**`functions/` importando de `public/`:** só `integracoes/webpush.js` lê o `VAPID_PUBLIC_KEY` do
+`config.js`. É necessário: o navegador se inscreve com essa chave pública, e o servidor precisa mandar
+a mesma no envio (`k=` do VAPID); ter uma cópia só evita que as duas se desencontrem. É pública e
+igual em todos os ambientes. (A chave publishable do Supabase não vem mais de lá: no servidor o
+`config.js` não sabe o endereço e entregava sempre a da produção.)
 
 ### `testes/` e `e2e/`
 
@@ -177,6 +192,8 @@ Fora de `assets/js/`: `public/sw.js` (service worker do PWA, sem cache; mostra o
 | `erros.test.js` | Nada pessoal vai ao Sentry | não |
 | `midias.test.js` | Chaves de arquivo do R2 | não |
 | `trello.test.js` | Títulos dos cartões e assinatura do webhook | não |
+| `http.test.js` | `rota()`: login, esquema, `ErroHttp`, 500 sem stack, login-função | não |
+| `banco.test.js` | `rpcComoUsuario` roda como a pessoa (nunca como servidor) e repassa o P0001 | **sim** |
 | `webpush.test.js` | Criptografia do push contra a RFC 8291 | não |
 | `e2e/fluxos.spec.js` | Ponta a ponta no Preview (Playwright) | **sim** |
 
@@ -225,15 +242,20 @@ O detalhe está no `CLAUDE.md`; aqui só o caminho.
 3. Erro esperado: `throw new ErroHttp(status, 'mensagem para a pessoa')`. Qualquer outro erro
    (banco fora do ar, bug) vira `500 { erro: 'Algo deu errado…' }` com `console.error`: nunca
    HTML, nunca stack para o navegador.
-4. Acesso que depende do recurso (as conversas): `login: 'usuario'` e, dentro do `tratar`,
-   `exigirAcessoConversa`/`exigirAcessoConversaDoCliente` de `_lib/auth.js` (decidir na migração delas).
+4. Acesso que depende do recurso pedido (conversa, conteúdo, foto): `login` como função, que roda
+   **depois** de validar a entrada e recebe `{ request, env, corpo, query }`; devolve `{ usuario }` ou
+   `{ resposta }` (as de `_lib/auth.js` já são assim), e o que ela devolve chega ao `tratar` em `acesso`.
+   Função do banco com o login de quem pediu: `rpcComoUsuario(env, tokenDaSessao(request), …)`.
+   `login: 'nenhum'` só com outra proteção (assinatura, segredo) ou público de propósito; anotar na
+   tabela de rotas. Endpoint que confere um segredo antes de ler o corpo não usa esquema (a `rota()`
+   leria o corpo antes): ver `push/evento.js`.
 5. Segredo só em variável do Cloudflare e no `.dev.vars` (CLAUDE.md, "Regras de segurança").
    Envio para fora (e-mail, webhook) passa por `ehProducao` (CLAUDE.md, "Branches e ambientes").
 6. Teste: a `rota()` já é coberta por `testes/http.test.js`; regra nova do endpoint (cálculo,
    validação própria) ganha teste junto.
 
-Endpoints ainda no jeito antigo (`responder` + `exigirAdmin` na mão): todos fora de `midias/`,
-migrados grupo a grupo na etapa 1.
+Configuração que hoje é conferida depois do login (para quem não é admin não ficar sabendo dela) fica
+dentro do `tratar` com `ErroHttp(500, …)` em vez de `precisa` (ex.: Trello, Drive, `clientes/excluir`).
 
 **Uma migração**
 1. `supabase/migrations/<aaaammddhhmmss>_<nome>.sql`, com RLS em toda tabela nova.
