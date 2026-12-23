@@ -15,7 +15,7 @@ comportamento fica idêntico), na branch `dev`:
 | Etapa | O quê | Situação |
 | --- | --- | --- |
 | 0 | Rede de segurança: este arquivo, Prettier, ESLint, `jsconfig.json`, CI | feita |
-| 1 | Back: `rota()` e a nova `functions/_lib/` | — |
+| 1 | Back: `rota()` e a nova `functions/_lib/` | em andamento: `_lib/` nova e `rota()` feitas; `midias/` migrado (piloto) |
 | 2 | Camada de dados no front (`dados/`) | — |
 | 3 | Pastas do front (`nucleo/`, `componentes/`, `paginas/`…) | — |
 | 4 | CSS em camadas (`@layer`) | — |
@@ -127,7 +127,7 @@ Fora de `assets/js/`: `public/sw.js` (service worker do PWA, sem cache; mostra o
 
 | Arquivo | O que faz | Quem usa |
 | --- | --- | --- |
-| `http.js` | `responder` (JSON), `UUID` | quase todas as rotas, `auth.js` |
+| `http.js` | `rota()` (caminho de todo endpoint), `ErroHttp`, `validar`, `responder` (JSON), `UUID`; importa `auth.js` | todas as rotas; `testes/http.test.js` |
 | `banco.js` | `cabecalhosServidor`, `rest` (Supabase com chave de serviço) | rotas, `auth.js`, integrações; `testes/banco-dev.js` |
 | `auth.js` | `usuarioDaSessao`, `exigirAdmin`, `exigirAcessoConversa`, `exigirAcessoConversaDoCliente` | rotas com login |
 | `acesso.js` | `usuarioDoAuth`, `convitePendente` (conta no Supabase Auth e convite ainda não usado) | `convidar`, `clientes/acessos` |
@@ -192,12 +192,48 @@ O detalhe está no `CLAUDE.md`; aqui só o caminho.
 3. Leitura e escrita pelo Supabase (o RLS protege) ou por `chamarServidor('/api/...')`.
 4. Testar em ~375px e no computador (CLAUDE.md, "Como trabalhar").
 
-**Um endpoint novo**
-1. `functions/api/<grupo>/<nome>.js` exportando `onRequestGet`/`onRequestPost`/…
-2. Respostas por `responder` e acesso por `exigirAdmin`/`usuarioDaSessao` (`_lib/http.js` e `_lib/auth.js`;
-   depois da etapa 1, `rota()` de `_lib/http.js`).
-3. Segredo só em variável do Cloudflare e no `.dev.vars` (CLAUDE.md, "Regras de segurança").
+**Um endpoint novo** (sempre pela `rota()` de `_lib/http.js`; exemplo pronto: `functions/api/midias/`)
+
+1. `functions/api/<grupo>/<nome>.js` exportando `onRequestGet`/`onRequestPost`/… = `rota(opcoes, tratar)`:
+
+   ```js
+   import { rota, ErroHttp } from '../../_lib/http.js';
+   import { rest } from '../../_lib/banco.js';
+
+   export const onRequestPost = rota(
+     {
+       login: 'admin', // 'admin' | 'usuario' | 'nenhum' (obrigatório)
+       precisa: ['MIDIAS'], // configurações conferidas antes de tudo (500 com a mensagem de FALTANDO)
+       invalido: 'Pedido inválido.', // 400 padrão do esquema
+       corpo: {
+         conteudo_id: ['uuid', 'Conteúdo inválido.'], // [tipo, mensagem própria]
+         nome: 'texto?', // '?' = opcional
+         tamanho: (n) => Number.isFinite(n) && n > 0, // função ou RegExp também valem
+       },
+       // query: { … } — o mesmo esquema, para os parâmetros da URL (valores sempre texto)
+     },
+     async ({ env, usuario, corpo, query, params, waitUntil, request }) => {
+       const [conteudo] = (await rest(env, `conteudos?select=id&id=eq.${corpo.conteudo_id}`)) ?? [];
+       if (!conteudo) throw new ErroHttp(404, 'Conteúdo não encontrado.');
+       return { ok: true }; // objeto → 200 em JSON; ou um Response pronto (responder, arquivo…)
+     },
+   );
+   ```
+
+2. A ordem é sempre: configuração → login → query e corpo (o primeiro campo inválido responde) →
+   `tratar`. O `tratar` recebe o corpo inteiro (o esquema só confere os campos listados).
+3. Erro esperado: `throw new ErroHttp(status, 'mensagem para a pessoa')`. Qualquer outro erro
+   (banco fora do ar, bug) vira `500 { erro: 'Algo deu errado…' }` com `console.error`: nunca
+   HTML, nunca stack para o navegador.
+4. Acesso que depende do recurso (as conversas): `login: 'usuario'` e, dentro do `tratar`,
+   `exigirAcessoConversa`/`exigirAcessoConversaDoCliente` de `_lib/auth.js` (decidir na migração delas).
+5. Segredo só em variável do Cloudflare e no `.dev.vars` (CLAUDE.md, "Regras de segurança").
    Envio para fora (e-mail, webhook) passa por `ehProducao` (CLAUDE.md, "Branches e ambientes").
+6. Teste: a `rota()` já é coberta por `testes/http.test.js`; regra nova do endpoint (cálculo,
+   validação própria) ganha teste junto.
+
+Endpoints ainda no jeito antigo (`responder` + `exigirAdmin` na mão): todos fora de `midias/`,
+migrados grupo a grupo na etapa 1.
 
 **Uma migração**
 1. `supabase/migrations/<aaaammddhhmmss>_<nome>.sql`, com RLS em toda tabela nova.
