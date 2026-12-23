@@ -29,6 +29,9 @@ export const pular =
   (process.env.TESTES_SEM_BANCO && 'TESTES_SEM_BANCO ligado') ||
   ((urlDoVars !== URL_DEV || URL_DEV === SUPABASE_PRODUCAO) && 'o .dev.vars não aponta para o banco de desenvolvimento');
 
+// O env que as Functions recebem, apontando para o banco de dev (para testar funções de _lib/).
+export const ENV_DEV = { SUPABASE_URL: URL_DEV, SUPABASE_SERVICE_ROLE_KEY: vars.SUPABASE_SERVICE_ROLE_KEY ?? '' };
+
 const SERVICO = cabecalhosServidor({ SUPABASE_SERVICE_ROLE_KEY: vars.SUPABASE_SERVICE_ROLE_KEY ?? '' });
 
 // token: null = anon (só a chave publishable); 'servico' = chave secreta; texto = login.

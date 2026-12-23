@@ -32,7 +32,7 @@ const TIPOS = {
 
 /**
  * Confere um objeto contra um esquema. Devolve a mensagem do primeiro campo inválido, ou null.
- * Cada campo: 'uuid' | 'texto' | RegExp | (valor) => boolean, com '?' no fim do nome do tipo
+ * Cada campo: 'uuid' | 'texto' | RegExp | (valor, objeto) => boolean, com '?' no fim do nome do tipo
  * para opcional (ausente ou null passa). Mensagem própria: [tipo, 'mensagem']; sem ela, `padrao`.
  */
 export function validar(objeto, esquema, padrao) {
@@ -48,7 +48,7 @@ export function validar(objeto, esquema, padrao) {
     } else if (tipo instanceof RegExp) {
       ok = tipo.test(valor || '');
     } else {
-      ok = tipo(valor);
+      ok = tipo(valor, objeto);
     }
     if (!ok) return mensagem;
   }
@@ -59,6 +59,8 @@ export function validar(objeto, esquema, padrao) {
  * Monta a função que o Cloudflare chama (onRequestGet, onRequestPost…).
  * opcoes:
  *   login: 'admin' | 'usuario' | 'nenhum'   (obrigatório, para nenhuma rota ficar aberta sem querer)
+ *          ou ({ request, env, corpo, query }) => { usuario } | { resposta }: acesso que depende do
+ *          recurso pedido (ex.: a conversa); roda DEPOIS de validar o corpo e a query.
  *   precisa: ['MIDIAS', …]                   configurações conferidas antes de tudo
  *   corpo / query: esquema (ver validar)     corpo JSON / parâmetros da URL
  *   invalido: 'mensagem'                     400 padrão do esquema
@@ -67,7 +69,7 @@ export function validar(objeto, esquema, padrao) {
  */
 export function rota(opcoes, tratar) {
   const { login, precisa = [], corpo: esquemaCorpo, query: esquemaQuery, invalido = 'Pedido inválido.' } = opcoes;
-  if (!['admin', 'usuario', 'nenhum'].includes(login)) throw new Error(`rota(): login inválido: ${login}`);
+  if (typeof login !== 'function' && !['admin', 'usuario', 'nenhum'].includes(login)) throw new Error(`rota(): login inválido: ${login}`);
 
   return async ({ request, env, params, waitUntil }) => {
     try {
@@ -76,7 +78,7 @@ export function rota(opcoes, tratar) {
       }
 
       let usuario = null;
-      if (login !== 'nenhum') {
+      if (login === 'admin' || login === 'usuario') {
         const r = await (login === 'admin' ? exigirAdmin : usuarioDaSessao)(request, env);
         if (r.resposta) return r.resposta;
         usuario = r.usuario;
@@ -92,6 +94,12 @@ export function rota(opcoes, tratar) {
       }
       const erro = (esquemaQuery && validar(query, esquemaQuery, invalido)) || (esquemaCorpo && validar(corpo, esquemaCorpo, invalido));
       if (erro) return responder(400, erro);
+
+      if (typeof login === 'function') {
+        const r = await login({ request, env, corpo, query });
+        if (r.resposta) return r.resposta;
+        usuario = r.usuario ?? null;
+      }
 
       const resultado = await tratar({ request, env, usuario, corpo, query, params, waitUntil });
       return resultado instanceof Response ? resultado : responder(200, null, resultado);

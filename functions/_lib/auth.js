@@ -2,6 +2,11 @@
 import { responder } from './http.js';
 import { rest } from './banco.js';
 
+/** O token da sessão do Supabase que o navegador manda (Authorization: Bearer …), ou ''. */
+export function tokenDaSessao(request) {
+  return (request.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '');
+}
+
 /**
  * Quem está logado, pelo token da sessão. Devolve { usuario } ou { resposta } (erro pronto).
  * Separa chave do servidor recusada (configuração, 500) de sessão vencida (401): antes as
@@ -12,7 +17,7 @@ export async function usuarioDaSessao(request, env) {
     return { resposta: responder(500, 'Servidor sem configuração do Supabase.') };
   }
 
-  const token = (request.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '');
+  const token = tokenDaSessao(request);
   if (!token) return { resposta: responder(401, 'Sua sessão expirou. Entre de novo.') };
 
   const resp = await fetch(`${env.SUPABASE_URL}/auth/v1/user`, {
